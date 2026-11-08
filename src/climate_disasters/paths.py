@@ -25,3 +25,14 @@ ISO_POLICY = REFERENCE / "iso_policy.csv"
 GLOBAL_YEAR = PROCESSED / "global_year.csv"
 COUNTRY_YEAR_MODERN = PROCESSED / "country_year_modern.csv"
 COUNTRY_YEAR_STABLE = PROCESSED / "country_year_stable.csv"
+
+NOAA_RAW = RAW / "noaa_global_anomaly_1901_2022.csv"
+CCKP_RAW = RAW / "cckp_tas" / "cru_ts4.10_tas_annual_1901-2025_countries.json"
+POPULATION_RAW = RAW / "worldbank_population" / "API_SP.POP.TOTL_DS2_en_csv_v2_5254.csv"
+POPULATION_METADATA = (
+    RAW / "worldbank_population" / "Metadata_Country_API_SP.POP.TOTL_DS2_en_csv_v2_5254.csv"
+)
+SAMPLE_EXCLUSIONS = REFERENCE / "sample_exclusions.csv"
+
+GLOBAL_ANALYSIS = PROCESSED / "global_analysis.csv"
+COUNTRY_YEAR_ANALYSIS = PROCESSED / "country_year_analysis.csv"
