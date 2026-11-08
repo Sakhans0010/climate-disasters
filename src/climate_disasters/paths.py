@@ -33,6 +33,13 @@ POPULATION_METADATA = (
     RAW / "worldbank_population" / "Metadata_Country_API_SP.POP.TOTL_DS2_en_csv_v2_5254.csv"
 )
 SAMPLE_EXCLUSIONS = REFERENCE / "sample_exclusions.csv"
+SOURCES = REFERENCE / "sources.csv"
 
 GLOBAL_ANALYSIS = PROCESSED / "global_analysis.csv"
 COUNTRY_YEAR_ANALYSIS = PROCESSED / "country_year_analysis.csv"
+
+DATA_REPORT = REPORTS / "data_report.md"
+
+# The 2025 yearly table, kept for the replication check. It is git-ignored with the rest
+# of the archive's data files, so it exists only where the original data were kept.
+ARCHIVE_PER_YEAR = ROOT / "archive/original_2025/Data_Analysis/Datasets/DISASTERS_PER_YEAR.csv"

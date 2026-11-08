@@ -1,5 +1,6 @@
 # Exact versions the pipeline was last run and tested with (Python 3.13).
 # Packages for later work packages are added here when those steps are written.
+matplotlib==3.11.2
 numpy==2.5.3
 pandas==3.0.5
 pytest==9.1.1

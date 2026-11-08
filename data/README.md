@@ -4,6 +4,8 @@
 
 ## Sources
 
+[`reference/sources.csv`](reference/sources.csv) is the authoritative list of each source's provider, version, licence, download date and URL, and the data report reads it from there. The paragraphs below describe the files in more detail; where they disagree, the CSV is correct. Facts still being checked are marked "to confirm" in both.
+
 **Disaster records.** EM-DAT, the Emergency Events Database maintained by the Centre for Research on the Epidemiology of Disasters (CRED), UCLouvain. The copy used here is the Kaggle dataset "ALL Natural Disasters 1900–2021 / EOSDIS" by user brsdincer, whose file is named `1900_2021_DISASTERS.xlsx - emdat data.csv`. Save it as `raw/emdat_1900_2021.csv`. EM-DAT's terms restrict redistribution, so this file is excluded from version control; anyone reproducing the analysis should obtain it from Kaggle or request a current export from emdat.be.
 
 **Global temperature.** NOAA National Centers for Environmental Information, *Climate at a Glance*, global land and ocean annual temperature anomalies, 1901 to 2022. Save as `raw/noaa_global_anomaly_1901_2022.csv`. The file does not state the baseline period its anomalies are measured against (to confirm).

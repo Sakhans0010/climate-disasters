@@ -10,7 +10,7 @@ authors = [{ name = "Sohail Ahmad" }]
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-dependencies = ["pandas>=2.2", "numpy>=1.26"]
+dependencies = ["pandas>=2.2", "numpy>=1.26", "matplotlib>=3.11"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]

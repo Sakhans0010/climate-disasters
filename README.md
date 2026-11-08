@@ -2,9 +2,9 @@
 
 This repository holds the analysis code for my MSc Data Science thesis at the University of the West of England, Bristol (submitted January 2025, revised November 2026).
 
-The number of natural disasters recorded each year rose about fifteen-fold between the 1950s and the 2000s, over the same period in which global temperatures rose. A simple regression of one on the other gives an R² of 0.79, which was the headline result of the original thesis. The revised work asks how much of that rise reflects a changing climate and how much reflects better reporting. It does so with count models that control for time, regression with ARIMA errors, and a negative control: geophysical disasters such as earthquakes, which temperature cannot cause but which are subject to the same improvements in reporting. Country-level warming maps, spatial statistics and panel models extend the analysis below the global scale.
+Between the 1950s and the 2000s, recorded climate-related disasters rose about thirteen-fold and geophysical disasters about four-fold, over the same period in which global temperatures rose. A simple regression of yearly disaster counts on temperature gives an R² of 0.79, which was the headline result of the original thesis. The revised work asks how much of that rise reflects a changing climate and how much reflects better reporting. It does so with count models that control for time, regression with ARIMA errors, and a negative control: geophysical disasters such as earthquakes, which temperature cannot cause but which are subject to the same improvements in reporting. Country-level warming maps, spatial statistics and panel models extend the analysis below the global scale.
 
-**Status.** The pipeline is being rebuilt step by step. Steps 01 to 04 are complete; the table under *Running the pipeline* shows what follows.
+**Status.** The pipeline is being rebuilt step by step. Steps 01 to 05 are complete; the table under *Running the pipeline* shows what follows.
 
 ## Setting up
 
@@ -16,6 +16,8 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 pip install -e .
 ```
+
+`requirements.txt` pins the packages the code imports directly, while `requirements-lock.txt` pins every installed package including their dependencies, as last tested with Python 3.13, so `pip install -r requirements-lock.txt` reproduces that environment exactly.
 
 The editable install (`pip install -e .`) makes the `climate_disasters` package importable from every script and notebook without path workarounds. In VS Code, open the folder and accept the recommended extensions; the interpreter, test runner and formatter are already configured in `.vscode/`.
 
@@ -33,13 +35,14 @@ Each step is a script in `scripts/`, run from the repository root in numerical o
 | 02 | `02_harmonise_countries.py` | `data/interim/emdat_events_harmonised.csv`: consistent country codes across historical borders | Done |
 | 03 | `03_aggregate.py` | `data/processed/`: yearly and country-year counts by disaster group | Done |
 | 04 | `04_join_covariates.py` | `data/processed/global_analysis.csv` and `country_year_analysis.csv`: counts joined to NOAA anomalies, CCKP country temperatures and population | Done |
-| 05 | `05_data_report.py` | data-quality report and Chapter 3 figures | Next |
+| 05 | `05_data_report.py` | `reports/data_report.md` and `reports/figures/`: data-quality report and Chapter 3 figures | Done |
 
 ```bash
 python scripts/01_load_emdat.py
 python scripts/02_harmonise_countries.py
 python scripts/03_aggregate.py
 python scripts/04_join_covariates.py
+python scripts/05_data_report.py
 ```
 
 ## Tests
