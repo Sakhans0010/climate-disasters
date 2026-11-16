@@ -56,5 +56,7 @@ def test_event_with_two_subgroups_fails():
 
 
 def test_all_problems_reported_together():
+    # The first event's two rows disagree on the subgroup, and Cosmic is outside the
+    # mapping: two problems.
     df = groups.classify(fake_events(subgroups=("Hydrological", "Meteorological", "Cosmic")))
     assert len(groups.find_problems(df)) == 2

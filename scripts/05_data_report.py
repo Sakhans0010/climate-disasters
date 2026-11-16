@@ -35,11 +35,20 @@ log = logging.getLogger("05_data_report")
 
 
 def shown(path: Path) -> Path:
-    """Paths inside the repository are logged relative to it, which keeps the log readable."""
+    """Return path relative to the repository root when it lies inside it.
+
+    Paths outside the repository are returned unchanged. Logging relative paths keeps the log
+    readable.
+    """
     return path.relative_to(paths.ROOT) if path.is_relative_to(paths.ROOT) else path
 
 
 def main(report_path: Path, figures: Path) -> None:
+    """Write the data report and Figures 3.2 and 3.3 from the outputs of steps 01-04.
+
+    The report goes to report_path and the figures to figures. The yearly comparison with the 2025
+    thesis is skipped, and the log says so, when the git-ignored 2025 table is absent.
+    """
     events = groups.validate(groups.classify(emdat.read_events(paths.EMDAT_HARMONISED)))
     yearly = pd.read_csv(paths.GLOBAL_YEAR)
     global_analysis = pd.read_csv(paths.GLOBAL_ANALYSIS)

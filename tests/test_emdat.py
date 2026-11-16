@@ -59,6 +59,8 @@ def test_clean_export_passes_validation():
     "overrides, expected",
     [
         ({"Year": [1899, 2005, 2010]}, "year outside"),
+        # The two 2005 rows share year and sequence number, so the same ISO code gives both
+        # the same DisNo.
         ({"ISO": ["PAK", "PAK", "HTI"]}, "share a DisNo"),
         ({"ISO": ["PAK", "india", "HTI"]}, "three-letter ISO"),
         ({"Disaster Subgroup": ["Geophysical", "Geophysical", "Cosmic"]}, "unknown or missing"),

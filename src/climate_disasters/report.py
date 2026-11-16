@@ -15,6 +15,8 @@ import pandas as pd
 
 from climate_disasters import countries, emdat, groups
 
+# 2000 starts the period CRED recommends for trend analyses. The split at 1960 is
+# descriptive only and has no role in any model.
 PERIODS = [(1900, 1959), (1960, 1999), (2000, 2021)]
 
 # "other" holds a single country-event (a 2013 meteorite impact in Russia), so a share
@@ -39,19 +41,26 @@ Z_95 = 1.959963984540054
 
 
 def fmt_count(value) -> str:
+    """Return a count as a whole number with thousands separators, as in 16,126."""
     return f"{int(value):,}"
 
 
 def fmt_share(value) -> str:
+    """Return a share between 0 and 1 as a percentage, as in 29.2%, or n/a if missing."""
     return "n/a" if pd.isna(value) else f"{100 * value:.1f}%"
 
 
 def fmt_years(first, last) -> str:
+    """Return a year range such as 1993-2021, without thousands separators."""
     return f"{int(first)}-{int(last)}"
 
 
 def markdown_table(df: pd.DataFrame, right: list[str] | None = None) -> str:
-    """A markdown table of already formatted strings; columns in right are right-aligned."""
+    """Return a DataFrame of formatted values as a markdown table.
+
+    Columns named in right are right-aligned. Values are written as they are, so numbers must be
+    formatted before they are passed in.
+    """
     right = set(right or [])
     header = "| " + " | ".join(df.columns) + " |"
     rule = "| " + " | ".join("---:" if c in right else "---" for c in df.columns) + " |"
@@ -62,7 +71,11 @@ def markdown_table(df: pd.DataFrame, right: list[str] | None = None) -> str:
 def source_coverage(
     events: pd.DataFrame, noaa_summary: dict, cckp_summary: dict, population_summary: dict
 ) -> dict[str, dict[str, str]]:
-    """Years covered and size of each input, from the module summaries."""
+    """Return the years covered and the size of each input, as text.
+
+    Takes the harmonised events and the summaries from noaa, cckp and population, and returns a dict
+    keyed by the source names used in data/reference/sources.csv.
+    """
     return {
         "emdat": {
             "years": fmt_years(events["year"].min(), events["year"].max()),
@@ -84,7 +97,12 @@ def source_coverage(
 
 
 def sources_table(sources: pd.DataFrame, coverage: dict[str, dict[str, str]]) -> pd.DataFrame:
-    """One row per input: provider, version, years, size, licence and download date."""
+    """Return one display row per input for the sources table.
+
+    Takes data/reference/sources.csv and the dict from source_coverage, and returns provider,
+    version, years, size, licence and download date. Assumes every source in the CSV has an entry in
+    coverage.
+    """
     return pd.DataFrame(
         {
             "Source": sources["provider"],
@@ -106,10 +124,11 @@ def _counts(df: pd.DataFrame) -> dict:
 
 
 def subgroup_table(events: pd.DataFrame) -> pd.DataFrame:
-    """Country-events, distinct events and share without deaths, by group and subgroup.
+    """Return event counts and missing-death shares by group and subgroup.
 
-    A group with several subgroups also gets a row for all of them together, and the
-    last row covers every group.
+    Takes the classified events and returns country-events, distinct events and the share of
+    country-events without a death count, one row per EM-DAT subgroup. A group with several
+    subgroups also gets a row for all of them together, and the last row covers every group.
     """
     rows = []
     for group in groups.GROUPS:
@@ -131,7 +150,11 @@ def subgroup_table(events: pd.DataFrame) -> pd.DataFrame:
 
 
 def missing_death_overall(events: pd.DataFrame) -> dict[str, float]:
-    """Share of country-events without deaths, and of events with no death figure in any row."""
+    """Return the overall shares without a death count.
+
+    Takes the classified events and returns the share of country-events without a death count and
+    the share of events with no death figure in any of their rows.
+    """
     no_figure = events["deaths"].isna().groupby(events["event_id"]).all()
     return {
         "country_events": float(events["deaths"].isna().mean()),
@@ -144,7 +167,12 @@ def _decade_label(start: int) -> str:
 
 
 def decade_table(yearly: pd.DataFrame) -> pd.DataFrame:
-    """Distinct events per decade by group, from the yearly counts of step 03."""
+    """Return distinct events per decade by group, from step 03's yearly counts.
+
+    Takes the step 03 yearly table and returns one row per decade, labelled as in 1900-09, with a
+    last row for 2020-21. Summing yearly distinct counts is exact because an event_id contains its
+    year, so no event is counted in two years.
+    """
     columns = [f"n_events_{g}" for g in [*groups.GROUPS, "total"]]
     sums = yearly.groupby(yearly["year"] // 10 * 10)[columns].sum()
     table = sums.rename(columns=lambda c: c.removeprefix("n_events_")).reset_index(
@@ -160,11 +188,11 @@ def _missing_share(sums: pd.DataFrame, group: str) -> pd.Series:
 
 
 def wilson_interval(k, n, z: float = Z_95) -> tuple[np.ndarray, np.ndarray]:
-    """Wilson score interval for k successes in n trials, NaN where n is 0.
+    """Return the Wilson score interval for k successes in n trials.
 
-    Wilson rather than the normal approximation because the early decades have few
-    country-events and some shares near zero, where the normal interval can run below
-    0 and is too narrow.
+    Takes counts as numbers or arrays and returns the lower and upper bounds, NaN where n is 0.
+    Wilson rather than the normal approximation because the early decades have few country-events
+    and some shares near zero, where the normal interval can run below 0 and is too narrow.
     """
     k, n = np.asarray(k, dtype=float), np.asarray(n, dtype=float)
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -183,10 +211,11 @@ def _decade_tick(start: int) -> str:
 
 
 def missing_share_by_decade(yearly: pd.DataFrame) -> pd.DataFrame:
-    """Share of country-events without a death count by decade and group, with 95% intervals.
+    """Return the share without a death count by decade, with 95% intervals.
 
-    For each group the table holds the share, the number of country-events it rests on
-    (<group>_n) and the Wilson interval (<group>_low, <group>_high).
+    Takes the step 03 yearly table and returns one row per decade with its label, tick label and
+    starting year. For each group in SHARE_GROUPS and the total it gives the share, the number of
+    country-events it rests on (<group>_n) and the Wilson interval (<group>_low, <group>_high).
     """
     sums = yearly.groupby(yearly["year"] // 10 * 10).sum(numeric_only=True)
     columns = {}
@@ -203,7 +232,11 @@ def missing_share_by_decade(yearly: pd.DataFrame) -> pd.DataFrame:
 
 
 def missing_by_period(yearly: pd.DataFrame) -> pd.DataFrame:
-    """Share of country-events without a death count, by PERIODS and group."""
+    """Return the share without a death count for each of PERIODS.
+
+    Takes the step 03 yearly table and returns, per period, the number of country-events and the
+    share without a death count for each group in SHARE_GROUPS and in total.
+    """
     rows = []
     for first, last in PERIODS:
         sums = yearly[yearly["year"].between(first, last)].sum(numeric_only=True).to_frame().T
@@ -219,7 +252,10 @@ def missing_by_period(yearly: pd.DataFrame) -> pd.DataFrame:
 
 
 def harmonisation_table(harmonised: pd.DataFrame) -> pd.DataFrame:
-    """The step 02 mappings that change a code in at least one key."""
+    """Return the step 02 mappings that change a code in at least one key.
+
+    Takes the harmonised events and returns countries.mapping_summary of them.
+    """
     return countries.mapping_summary(harmonised)
 
 
@@ -233,7 +269,11 @@ MATCH_LABELS = {
 
 
 def match_table(report: dict[str, list[str]]) -> pd.DataFrame:
-    """The step 04 match report, one row per direction."""
+    """Return the step 04 match report as a table, one row per direction.
+
+    Takes the dict from analysis.match_report and returns each direction's label, the number of
+    codes and the codes themselves.
+    """
     return pd.DataFrame(
         {
             "match": [MATCH_LABELS[k] for k in report],
@@ -244,7 +284,11 @@ def match_table(report: dict[str, list[str]]) -> pd.DataFrame:
 
 
 def outside_sample_table(table: pd.DataFrame) -> pd.DataFrame:
-    """Units outside the analysis sample, by reason, with the country-events they hold."""
+    """Return the units outside the analysis sample, by reason.
+
+    Takes the step 04 country-year table and returns, per exclusion reason, the number of units,
+    their codes and the country-events they hold.
+    """
     outside = table[~table["in_analysis_sample"]]
     grouped = outside.groupby("exclusion_reason")
     return pd.DataFrame(
@@ -257,7 +301,11 @@ def outside_sample_table(table: pd.DataFrame) -> pd.DataFrame:
 
 
 def ols(x: np.ndarray, y: np.ndarray) -> dict:
-    """Ordinary least squares of y on x with an intercept, by numpy's least squares."""
+    """Return an ordinary least squares fit of y on x with an intercept.
+
+    Takes a predictor and an outcome of the same length and returns the slope, intercept, R² and
+    residuals, computed with numpy only.
+    """
     design = np.column_stack([np.ones(len(x)), np.asarray(x, dtype=float)])
     y = np.asarray(y, dtype=float)
     (intercept, slope), *_ = np.linalg.lstsq(design, y, rcond=None)
@@ -272,14 +320,20 @@ def ols(x: np.ndarray, y: np.ndarray) -> dict:
 
 
 def durbin_watson(residuals: np.ndarray) -> float:
-    """Near 2 for uncorrelated residuals, near 0 for strong positive autocorrelation."""
+    """Return the Durbin-Watson statistic of residuals in time order.
+
+    It is near 2 for uncorrelated residuals and near 0 for strong positive autocorrelation.
+    """
     return float(np.sum(np.diff(residuals) ** 2) / (residuals @ residuals))
 
 
 def replication(global_analysis: pd.DataFrame, original: pd.DataFrame | None) -> dict:
-    """The 2025 OLS of yearly country-events on the NOAA anomaly, and the yearly count check.
+    """Return the 2025 regression and the check of the yearly counts.
 
-    original is the 2025 DISASTERS_PER_YEAR table, or None where it is not present.
+    Takes the step 04 global table and the 2025 DISASTERS_PER_YEAR table, or None where it is not
+    present. Returns the OLS of yearly country-events on the NOAA anomaly (slope, intercept, R²,
+    Durbin-Watson, years and n) and, when the 2025 table is given, how many years were compared and
+    whether every yearly count matches.
     """
     fit = ols(global_analysis["noaa_anomaly"], global_analysis["n_rows_total"])
     result = {
@@ -305,7 +359,11 @@ def _group_label(group: str) -> str:
 
 
 def render(parts: dict) -> str:
-    """The data report as markdown. parts holds the tables and numbers the script computed."""
+    """Return the data report as markdown.
+
+    Takes the dict of tables and numbers the script computed. Every number in the text comes from
+    parts, so the report changes only when the data do.
+    """
     events_summary = parts["events_summary"]
     overall = parts["missing_overall"]
     decades = parts["decades"]

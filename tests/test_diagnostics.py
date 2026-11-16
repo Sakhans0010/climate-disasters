@@ -180,6 +180,8 @@ def test_stationarity_uses_the_agreed_terms_and_window():
 
 
 def test_kpss_bounds_are_flagged():
+    # White noise gives a KPSS statistic below the smallest value in statsmodels' table,
+    # which is what produces a ">" bound.
     noise = np.random.default_rng(10).normal(size=N)
     tests = diagnostics.stationarity(make_global(lambda a: noise, noise))
     kpss = tests[(tests["test"] == "KPSS") & (tests["series"] == "noaa_anomaly")]

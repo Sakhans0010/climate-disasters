@@ -56,7 +56,12 @@ def _aggregate(
 
 
 def global_year(df: pd.DataFrame) -> pd.DataFrame:
-    """One row per year from 1900 to 2021, including years with no recorded event."""
+    """Return one row per year from 1900 to 2021 with counts by group.
+
+    Takes the classified events (event_id, year, group, deaths) and returns n_rows, n_events,
+    deaths_reported and deaths_n_missing for each group and in total. Years with no recorded event
+    appear with zeros. Assumes every year lies in that range, which emdat.validate checks.
+    """
     years = pd.RangeIndex(emdat.FIRST_YEAR, emdat.LAST_YEAR + 1, name="year")
     return _aggregate(df, ["year"], years, GLOBAL_MEASURES)
 
@@ -70,28 +75,34 @@ def _panel(df: pd.DataFrame, key: str, first_year: int) -> pd.DataFrame:
 
 
 def country_year_modern(df: pd.DataFrame) -> pd.DataFrame:
-    """A balanced panel of iso_modern units by year, 1993 to 2021.
+    """Return a balanced panel of iso_modern units by year, 1993 to 2021.
 
-    The units are the iso_modern codes with at least one event in that window, other
-    than SUN, YUG and CSK. A country with no recorded event in the window is absent
-    here; step 04 widens the panel to every country in the covariate data.
+    Takes the classified, harmonised events and returns n_events, deaths_reported and
+    deaths_n_missing by group and in total for every unit and year, zero where nothing was recorded.
+    The units are the iso_modern codes with at least one event in that window, other than SUN, YUG
+    and CSK. A country with no recorded event in the window is absent here; step 04 widens the panel
+    to every country in the covariate data.
     """
     kept = df[~df["iso_modern"].isin(countries.DISSOLVED_CODES)]
     return _panel(kept, "iso_modern", MODERN_FIRST_YEAR)
 
 
 def country_year_stable(df: pd.DataFrame) -> pd.DataFrame:
-    """A balanced panel of iso_stable units by year, 1900 to 2021.
+    """Return a balanced panel of iso_stable units by year, 1900 to 2021.
 
-    The units are the iso_stable codes with at least one event in that window. A
-    country with no recorded event is absent here; step 04 widens the panel to every
-    country in the covariate data.
+    Takes the classified, harmonised events and returns the same measures as country_year_modern for
+    every unit and year. The units are the iso_stable codes with at least one event in that window.
+    A country with no recorded event is absent here; step 04 widens the panel to every country in
+    the covariate data.
     """
     return _panel(df, "iso_stable", emdat.FIRST_YEAR)
 
 
 def group_totals(yearly: pd.DataFrame) -> pd.DataFrame:
-    """Each global measure summed over all years, one row per group and the total."""
+    """Return each global measure summed over all years.
+
+    Takes the table from global_year and returns one row per group and one for the total.
+    """
     names = [*groups.GROUPS, TOTAL]
     return pd.DataFrame(
         {m: [int(yearly[f"{m}_{g}"].sum()) for g in names] for m in GLOBAL_MEASURES},
@@ -100,7 +111,12 @@ def group_totals(yearly: pd.DataFrame) -> pd.DataFrame:
 
 
 def summarise_panel(panel: pd.DataFrame, key: str) -> dict[str, int | float]:
-    """Dimensions of a panel and how much of it is empty."""
+    """Return the dimensions of a panel and how much of it is empty.
+
+    Takes a panel from country_year_modern or country_year_stable and the name of its unit column,
+    and returns the number of units, years and unit-years, and the share of unit-years with no
+    recorded event.
+    """
     return {
         "units": panel[key].nunique(),
         "years": panel["year"].nunique(),

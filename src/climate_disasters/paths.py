@@ -28,6 +28,8 @@ COUNTRY_YEAR_STABLE = PROCESSED / "country_year_stable.csv"
 
 NOAA_RAW = RAW / "noaa_global_anomaly_1901_2022.csv"
 CCKP_RAW = RAW / "cckp_tas" / "cru_ts4.10_tas_annual_1901-2025_countries.json"
+# The World Bank names its bulk files with a download-specific suffix (v2_5254), so a
+# fresh download needs these two names updated to match.
 POPULATION_RAW = RAW / "worldbank_population" / "API_SP.POP.TOTL_DS2_en_csv_v2_5254.csv"
 POPULATION_METADATA = (
     RAW / "worldbank_population" / "Metadata_Country_API_SP.POP.TOTL_DS2_en_csv_v2_5254.csv"

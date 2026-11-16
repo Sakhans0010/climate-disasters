@@ -19,11 +19,21 @@ log = logging.getLogger("02_harmonise_countries")
 
 
 def shown(path: Path) -> Path:
-    """Paths inside the repository are logged relative to it, which keeps the log readable."""
+    """Return path relative to the repository root when it lies inside it.
+
+    Paths outside the repository are returned unchanged. Logging relative paths keeps the log
+    readable.
+    """
     return path.relative_to(paths.ROOT) if path.is_relative_to(paths.ROOT) else path
 
 
 def main(source: Path, policy_path: Path, target: Path) -> None:
+    """Harmonise the country codes of the step 01 table and write the result.
+
+    Validates the policy against the codes in the data and the harmonised table against the step's
+    rules, then writes it to target and logs the mappings and a summary. Nothing is written if a
+    check fails.
+    """
     log.info("Reading %s", shown(source))
     events = emdat.validate(emdat.read_events(source))
     log.info("Reading %s", shown(policy_path))

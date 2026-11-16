@@ -19,11 +19,19 @@ log = logging.getLogger("01_load_emdat")
 
 
 def shown(path: Path) -> Path:
-    """Paths inside the repository are logged relative to it, which keeps the log readable."""
+    """Return path relative to the repository root when it lies inside it.
+
+    Paths outside the repository are returned unchanged. Logging relative paths keeps the log
+    readable.
+    """
     return path.relative_to(paths.ROOT) if path.is_relative_to(paths.ROOT) else path
 
 
 def main(source: Path, target: Path) -> None:
+    """Load, tidy and validate the export at source, write it to target and log a summary.
+
+    Raises EmdatValidationError before anything is written if the export fails a check.
+    """
     log.info("Reading %s", shown(source))
     events = emdat.validate(emdat.tidy(emdat.read_raw(source)))
 

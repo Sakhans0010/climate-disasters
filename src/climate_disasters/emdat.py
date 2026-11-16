@@ -66,7 +66,11 @@ class EmdatValidationError(ValueError):
 
 
 def read_raw(path: Path) -> pd.DataFrame:
-    """Read the export and fail early if a column we depend on has been renamed or dropped."""
+    """Read the raw EM-DAT export and return it with its original column names.
+
+    Raises EmdatValidationError if any column in COLUMNS is missing, so a renamed or dropped column
+    fails here rather than later. No values are changed.
+    """
     raw = pd.read_csv(path, low_memory=False)
     missing = sorted(set(COLUMNS) - set(raw.columns))
     if missing:
@@ -75,12 +79,22 @@ def read_raw(path: Path) -> pd.DataFrame:
 
 
 def read_events(path: Path) -> pd.DataFrame:
-    """Read the table saved by step 01 back with the types it was written with."""
+    """Read the table step 01 saved at path, with the types it was written with.
+
+    EVENT_DTYPES makes blank deaths come back as missing integers rather than floats. Assumes the
+    file was written by step 01.
+    """
     return pd.read_csv(path, dtype=EVENT_DTYPES)
 
 
 def tidy(raw: pd.DataFrame) -> pd.DataFrame:
-    """Keep the columns we use, give them consistent names and types, and add identifiers."""
+    """Return one row per country-event with project names, types and identifiers.
+
+    Takes the export as read by read_raw. Keeps the columns in COLUMNS under their project names,
+    strips text, stores deaths and affected as nullable integers, and adds disno and event_id as the
+    first columns. Missing deaths and affected stay missing. Assumes year and seq are present in
+    every row.
+    """
     df = raw[list(COLUMNS)].rename(columns=COLUMNS)
 
     text_cols = [
@@ -92,6 +106,9 @@ def tidy(raw: pd.DataFrame) -> pd.DataFrame:
         "disaster_type",
         "disaster_subtype",
     ]
+    # The export writes two category names with a trailing space, "Extreme temperature "
+    # in all 603 of its cells and "Pyroclastic flow " in both of its cells, so every text
+    # column is stripped before any later step matches values by name.
     for col in text_cols:
         df[col] = df[col].astype("string").str.strip()
 
@@ -120,8 +137,8 @@ def tidy(raw: pd.DataFrame) -> pd.DataFrame:
 def find_problems(df: pd.DataFrame) -> list[str]:
     """Check the tidy table against the assumptions later steps make.
 
-    Every check runs, so a broken file reports all of its problems at once rather
-    than one per run.
+    Returns a list of problem descriptions, empty when the table passes. Every check runs, so a
+    broken file reports all of its problems at once rather than one per run.
     """
     problems = []
 
@@ -154,7 +171,10 @@ def find_problems(df: pd.DataFrame) -> list[str]:
 
 
 def validate(df: pd.DataFrame) -> pd.DataFrame:
-    """Return the table unchanged if it passes every check, otherwise raise with the full list."""
+    """Return the tidy table unchanged if find_problems finds nothing.
+
+    Otherwise raise EmdatValidationError listing every problem found.
+    """
     problems = find_problems(df)
     if problems:
         raise EmdatValidationError("EM-DAT checks failed:\n  - " + "\n  - ".join(problems))
@@ -162,7 +182,12 @@ def validate(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def summarise(df: pd.DataFrame) -> dict[str, int]:
-    """The handful of numbers worth logging every time the step runs."""
+    """Return the counts worth logging every time step 01 runs.
+
+    Takes the tidy table and returns its number of rows, distinct events, multi-country events,
+    country codes, rows without a death count, and rows whose start year differs from the year in
+    the DisNo.
+    """
     return {
         "country_event_rows": len(df),
         "physical_events": df["event_id"].nunique(),

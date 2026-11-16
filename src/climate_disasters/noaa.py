@@ -19,7 +19,11 @@ class NoaaValidationError(ValueError):
 
 
 def read_raw(path: Path) -> pd.DataFrame:
-    """Read the export, give it project column names, and fail early if a column is missing."""
+    """Read the NOAA export and return its year and anomaly columns.
+
+    The anomaly is a nullable float, and a value that is not a number becomes missing, which
+    find_problems reports. Raises NoaaValidationError if Year or Anomaly is missing.
+    """
     raw = pd.read_csv(path)
     missing = sorted(set(COLUMNS) - set(raw.columns))
     if missing:
@@ -30,7 +34,12 @@ def read_raw(path: Path) -> pd.DataFrame:
 
 
 def find_problems(df: pd.DataFrame) -> list[str]:
-    """Check the series. Every check runs, as in emdat.find_problems."""
+    """Check the anomaly series.
+
+    Takes the table from read_raw and returns a list of problems, empty when it passes: missing or
+    non-numeric anomalies, repeated years, and gaps between the first and last year. Every check
+    runs, as in emdat.find_problems.
+    """
     problems = []
 
     if df["anomaly"].isna().any():
@@ -48,7 +57,10 @@ def find_problems(df: pd.DataFrame) -> list[str]:
 
 
 def validate(df: pd.DataFrame) -> pd.DataFrame:
-    """Return the series unchanged if it passes every check, otherwise raise with the full list."""
+    """Return the series unchanged if find_problems finds nothing.
+
+    Otherwise raise NoaaValidationError listing every problem found.
+    """
     problems = find_problems(df)
     if problems:
         raise NoaaValidationError("NOAA checks failed:\n  - " + "\n  - ".join(problems))
@@ -56,7 +68,11 @@ def validate(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def summarise(df: pd.DataFrame) -> dict[str, int | float]:
-    """The handful of numbers worth logging every time the step runs."""
+    """Return the numbers worth logging about the NOAA series.
+
+    Takes the validated series and returns its first and last year, its number of years, and its
+    lowest and highest anomaly.
+    """
     return {
         "first_year": int(df["year"].min()),
         "last_year": int(df["year"].max()),

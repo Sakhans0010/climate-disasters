@@ -21,11 +21,19 @@ log = logging.getLogger("03_aggregate")
 
 
 def shown(path: Path) -> Path:
-    """Paths inside the repository are logged relative to it, which keeps the log readable."""
+    """Return path relative to the repository root when it lies inside it.
+
+    Paths outside the repository are returned unchanged. Logging relative paths keeps the log
+    readable.
+    """
     return path.relative_to(paths.ROOT) if path.is_relative_to(paths.ROOT) else path
 
 
 def main(source: Path, global_target: Path, modern_target: Path, stable_target: Path) -> None:
+    """Classify the harmonised events and write the yearly and country-year tables.
+
+    Logs totals by group and the dimensions of both panels. Nothing is written if a check fails.
+    """
     log.info("Reading %s", shown(source))
     events = groups.validate(groups.classify(emdat.read_events(source)))
 

@@ -11,6 +11,9 @@ from __future__ import annotations
 
 import pandas as pd
 
+# Biological and extra-terrestrial events keep groups of their own rather than being
+# dropped, so totals still match the 2025 counts, which included them. The research
+# questions use only the climate-related and geophysical groups.
 SUBGROUP_GROUPS = {
     "Hydrological": "climate_related",
     "Meteorological": "climate_related",
@@ -28,7 +31,12 @@ class GroupValidationError(ValueError):
 
 
 def classify(df: pd.DataFrame) -> pd.DataFrame:
-    """Add the analysis group of each row, next to its EM-DAT subgroup."""
+    """Add the analysis group of each row next to its EM-DAT subgroup.
+
+    Takes a table with a subgroup column and returns a copy with a group column inserted after it,
+    mapped through SUBGROUP_GROUPS. A subgroup outside the mapping gets a missing group, which
+    find_problems reports.
+    """
     df = df.copy()
     group = df["subgroup"].map(SUBGROUP_GROUPS).astype("string")
     df.insert(df.columns.get_loc("subgroup") + 1, "group", group)
@@ -36,7 +44,12 @@ def classify(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def find_problems(df: pd.DataFrame) -> list[str]:
-    """Check the classified table. Every check runs, as in emdat.find_problems."""
+    """Check the classified table.
+
+    Takes a table with event_id, subgroup and group, and returns a list of problems, empty when it
+    passes: rows whose subgroup is outside the mapping, and events whose rows disagree on the
+    subgroup. Every check runs, as in emdat.find_problems.
+    """
     problems = []
 
     unmapped = df["group"].isna()
@@ -56,7 +69,10 @@ def find_problems(df: pd.DataFrame) -> list[str]:
 
 
 def validate(df: pd.DataFrame) -> pd.DataFrame:
-    """Return the table unchanged if it passes every check, otherwise raise with the full list."""
+    """Return the classified table unchanged if find_problems finds nothing.
+
+    Otherwise raise GroupValidationError listing every problem found.
+    """
     problems = find_problems(df)
     if problems:
         raise GroupValidationError("Group checks failed:\n  - " + "\n  - ".join(problems))

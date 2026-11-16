@@ -26,11 +26,16 @@ log = logging.getLogger("04_join_covariates")
 
 
 def shown(path: Path) -> Path:
-    """Paths inside the repository are logged relative to it, which keeps the log readable."""
+    """Return path relative to the repository root when it lies inside it.
+
+    Paths outside the repository are returned unchanged. Logging relative paths keeps the log
+    readable.
+    """
     return path.relative_to(paths.ROOT) if path.is_relative_to(paths.ROOT) else path
 
 
 def log_summary(title: str, summary: dict) -> None:
+    """Log a title, then each entry of summary with years shown plainly."""
     log.info("%s", title)
     for name, value in summary.items():
         if isinstance(value, float):
@@ -43,6 +48,12 @@ def log_summary(title: str, summary: dict) -> None:
 
 
 def main(args: argparse.Namespace) -> None:
+    """Join the counts to temperature and population and write both analysis tables.
+
+    Takes the parsed command-line arguments. Reads and validates the NOAA, CCKP and population
+    files, logs their summaries and the match report, then builds and writes the global and country-
+    year tables. Nothing is written if a check fails.
+    """
     for path in [args.noaa, args.cckp, args.population, args.metadata]:
         log.info("Reading %s", shown(path))
     anomalies = noaa.validate(noaa.read_raw(args.noaa))

@@ -18,10 +18,14 @@ import pandas as pd
 # data/reference/sample_exclusions.csv rather than dropped by a code mismatch.
 CODE_ALIASES = {"KSV": "XKX"}
 
-# Each country's anomaly is measured against its own early-century climate, the
-# earliest thirty years the series covers.
+# Each country's anomaly is measured against its own climate in the first thirty years of
+# the record. Thirty years is the length of a standard climate normal, and the earliest
+# window predates most of the observed warming, so an anomaly reads as warming since the
+# start of the record rather than relative to a period that has already warmed.
 BASELINE_YEARS = (1901, 1930)
 
+# Gaps are checked over the years the disaster record covers. The file runs to 2025, but
+# EM-DAT here ends in 2021, so later years cannot affect any analysis.
 COVERAGE_YEARS = (1901, 2021)
 
 ISO_FORMAT = r"[A-Z]{3}"
@@ -33,7 +37,11 @@ class CckpValidationError(ValueError):
 
 
 def read_raw(path: Path) -> pd.DataFrame:
-    """One row per code and label, with the value exactly as it appears in the file."""
+    """Read the CCKP JSON into one row per code and label, values untouched.
+
+    Values stay exactly as they appear in the file, so find_problems can check them before anything
+    is converted. Raises CckpValidationError if the file has no data object.
+    """
     payload = json.loads(path.read_text())
     if not isinstance(payload.get("data"), dict):
         raise CckpValidationError(f"{path.name} has no 'data' object of countries")
@@ -49,7 +57,12 @@ def read_raw(path: Path) -> pd.DataFrame:
 
 
 def find_problems(raw: pd.DataFrame) -> list[str]:
-    """Check the raw table before any value is converted. Every check runs."""
+    """Check the raw CCKP table before any value is converted.
+
+    Takes the table from read_raw and returns a list of problems, empty when it passes: codes that
+    are not ISO3-shaped, labels not of the form YYYY-07, values that are neither a number nor null,
+    and repeated country-years once CODE_ALIASES is applied. Every check runs.
+    """
     problems = []
 
     bad_code = ~raw["code"].str.fullmatch(ISO_FORMAT)
@@ -84,7 +97,10 @@ def find_problems(raw: pd.DataFrame) -> list[str]:
 
 
 def validate(raw: pd.DataFrame) -> pd.DataFrame:
-    """Return the raw table unchanged if it passes every check, otherwise raise with the list."""
+    """Return the raw table unchanged if find_problems finds nothing.
+
+    Otherwise raise CckpValidationError listing every problem found.
+    """
     problems = find_problems(raw)
     if problems:
         raise CckpValidationError("CCKP checks failed:\n  - " + "\n  - ".join(problems))
@@ -92,7 +108,13 @@ def validate(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def tidy(raw: pd.DataFrame) -> pd.DataFrame:
-    """One row per country and year, with tas in degrees Celsius and its anomaly."""
+    """Return one row per country and year with tas and its anomaly.
+
+    Takes the validated raw table and returns iso (after CODE_ALIASES), year, tas in degrees Celsius
+    and tas_anomaly against the country's own baseline, sorted by country and year. Nulls in the
+    file stay missing and nothing is interpolated. Assumes the table passed validate, since a
+    malformed label would fail the year conversion.
+    """
     df = pd.DataFrame(
         {
             "iso": raw["code"].replace(CODE_ALIASES),
@@ -106,10 +128,10 @@ def tidy(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def baseline_means(df: pd.DataFrame) -> pd.Series:
-    """Each country's mean tas over BASELINE_YEARS.
+    """Return each country's mean tas over BASELINE_YEARS, indexed by iso.
 
-    A country missing any baseline year gets no baseline, and so no anomaly, because a
-    mean over fewer years would shift its anomalies by an amount that depends on which
+    Takes the tidy table. A country missing any baseline year gets no baseline, and so no anomaly,
+    because a mean over fewer years would shift its anomalies by an amount that depends on which
     years happen to be missing. No values are interpolated.
     """
     first, last = BASELINE_YEARS
@@ -119,9 +141,10 @@ def baseline_means(df: pd.DataFrame) -> pd.Series:
 
 
 def coverage_gaps(df: pd.DataFrame) -> dict[str, int]:
-    """Countries missing tas in any year of COVERAGE_YEARS, with how many years they miss.
+    """Return the countries that lack tas in any year of COVERAGE_YEARS.
 
-    These are reported, not dropped, so the panel shows them as country-years without
+    Takes the tidy table and returns a dict mapping each such country to the number of years it
+    lacks. These are reported, not dropped, so the panel shows them as country-years without
     temperature.
     """
     first, last = COVERAGE_YEARS
@@ -133,7 +156,11 @@ def coverage_gaps(df: pd.DataFrame) -> dict[str, int]:
 
 
 def summarise(df: pd.DataFrame) -> dict[str, int]:
-    """The handful of numbers worth logging every time the step runs."""
+    """Return the numbers worth logging about the CCKP file.
+
+    Takes the tidy table and returns the number of countries and of countries with any value, the
+    first and last year with a value, and how many countries have coverage gaps or no baseline.
+    """
     with_values = df[df["tas"].notna()]
     return {
         "countries": df["iso"].nunique(),

@@ -41,6 +41,9 @@ def covariate(codes, column, value) -> pd.DataFrame:
     return df
 
 
+# AND and XKX have both covariates but no events, so they are added with zero counts.
+# TWN has temperature but no population, ATF only temperature and CHI only population,
+# so every direction of the match report has something to find.
 def fake_tas() -> pd.DataFrame:
     df = covariate(["ESP", "HTI", "TWN", "AND", "XKX", "ATF"], "tas", 15.0)
     df["tas_anomaly"] = 0.5

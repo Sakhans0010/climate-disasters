@@ -26,6 +26,8 @@ def test_missing_column_fails_on_read(tmp_path):
 
 
 def test_all_problems_reported_together(tmp_path):
+    # 1901 appears twice, its second value is not a number, and 1902 and 1903 are missing:
+    # three problems.
     df = noaa.read_raw(write(tmp_path, "Year,Anomaly\n1901,-0.11\n1901,x\n1904,0.1\n"))
     problems = noaa.find_problems(df)
     assert len(problems) == 3

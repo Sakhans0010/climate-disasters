@@ -41,6 +41,7 @@ BASELINE = ("n_rows_total", "1901-2021")
 
 BREUSCH_GODFREY_LAGS = [1, 2]
 LJUNG_BOX_LAGS = [5, 10]
+# statsmodels' power=3 adds both the squared and the cubed fitted values.
 RESET_POWER = 3
 N_INFLUENTIAL = 5
 ACF_LAGS = 20
@@ -65,31 +66,51 @@ STATIONARITY_TERMS = {"levels": "ct", "first differences": "c"}
 KPSS_LAGS = "auto"
 
 
+# The lag length comes from a fixed rule rather than from the data, so the standard errors
+# cannot be tuned after seeing the results. The rule grows slowly with the sample size,
+# which keeps the lag short relative to the 22 years of the recent window.
 def newey_west_lags(n: int) -> int:
-    """The Newey-West rule of thumb floor(4 (n/100)^(2/9)): 4 lags for 121 years, 2 for 22."""
+    """Return the Newey-West rule-of-thumb lag length for n observations.
+
+    The rule is floor(4 (n/100)^(2/9)), which gives 4 lags for 121 years and 2 for 22.
+    """
     return math.floor(4 * (n / 100) ** (2 / 9))
 
 
 def window(df: pd.DataFrame, name: str) -> pd.DataFrame:
+    """Return the rows of df within the window called name, re-indexed from 0.
+
+    name must be one of the keys of WINDOWS, and df needs a year column.
+    """
     first, last = WINDOWS[name]
     return df[df["year"].between(first, last)].reset_index(drop=True)
 
 
 def fit_baselines(global_analysis: pd.DataFrame) -> dict[tuple[str, str], object]:
-    """OLS of each outcome on the NOAA anomaly in each window, keyed by (outcome, window)."""
+    """Fit OLS of each outcome on the NOAA anomaly in each window.
+
+    Takes the step 04 global table and returns statsmodels results keyed by (outcome, window) for
+    every outcome in OUTCOMES and every window in WINDOWS. Each result also carries the years it was
+    fitted on as .years.
+    """
     fits = {}
     for name in WINDOWS:
         data = window(global_analysis, name)
         exog = sm.add_constant(data[[PREDICTOR]].astype(float))
         for outcome in OUTCOMES:
             fit = sm.OLS(data[outcome].astype(float), exog).fit()
+            # The window is re-indexed from 0, so the result's index holds positions rather than
+            # years; the years are stored on the result for the figures and the influence table.
             fit.years = data["year"].to_numpy()
             fits[(outcome, name)] = fit
     return fits
 
 
 def fit_summary(fits: dict) -> pd.DataFrame:
-    """Coefficients, R² and sample size of every fit."""
+    """Return the coefficients, R² and sample size of every fit.
+
+    Takes the dict from fit_baselines and returns one row per fit.
+    """
     return pd.DataFrame(
         [
             {
@@ -117,11 +138,17 @@ def _row(key, test, statistic, p_value=np.nan) -> dict:
 
 
 def autocorrelation(fits: dict) -> pd.DataFrame:
-    """Durbin-Watson, Breusch-Godfrey and Ljung-Box tests on the residuals of each fit."""
+    """Return the residual autocorrelation tests for every fit.
+
+    Takes the dict from fit_baselines and returns one row per fit and test: Durbin-Watson, which has
+    no p-value, Breusch-Godfrey at BREUSCH_GODFREY_LAGS and Ljung-Box at LJUNG_BOX_LAGS.
+    """
     rows = []
     for key, fit in fits.items():
         rows.append(_row(key, "Durbin-Watson", durbin_watson(fit.resid)))
         for lag in BREUSCH_GODFREY_LAGS:
+            # result_object=True asks now for the named results statsmodels returns by default
+            # from 0.16, so nothing here depends on tuple positions that change in that release.
             bg = acorr_breusch_godfrey(fit, nlags=lag, result_object=True)
             rows.append(_row(key, f"Breusch-Godfrey, lag {lag}", bg.lm, bg.lmpval))
         ljung = acorr_ljungbox(fit.resid, lags=LJUNG_BOX_LAGS, return_df=True)
@@ -131,7 +158,11 @@ def autocorrelation(fits: dict) -> pd.DataFrame:
 
 
 def heteroskedasticity(fits: dict) -> pd.DataFrame:
-    """Breusch-Pagan test of constant error variance."""
+    """Return the Breusch-Pagan test of constant error variance.
+
+    Takes the dict from fit_baselines and returns one row per fit with the LM statistic and its
+    p-value, using each model's own regressors.
+    """
     rows = []
     for key, fit in fits.items():
         lm, lm_p, _, _ = het_breuschpagan(fit.resid, fit.model.exog)
@@ -140,7 +171,11 @@ def heteroskedasticity(fits: dict) -> pd.DataFrame:
 
 
 def normality(fits: dict) -> pd.DataFrame:
-    """Jarque-Bera test of normal errors."""
+    """Return the Jarque-Bera test of normal errors.
+
+    Takes the dict from fit_baselines and returns one row per fit with the statistic and its
+    p-value.
+    """
     rows = []
     for key, fit in fits.items():
         jb, p, _, _ = jarque_bera(fit.resid)
@@ -149,10 +184,12 @@ def normality(fits: dict) -> pd.DataFrame:
 
 
 def specification(fits: dict) -> pd.DataFrame:
-    """Ramsey RESET with squared and cubed fitted values, and the count of negative fitted values.
+    """Return Ramsey RESET and the count of negative fitted values.
 
-    A count cannot be negative, so every negative fitted value is a prediction the
-    model's linear form makes impossible to meet.
+    Takes the dict from fit_baselines and returns two rows per fit: RESET with squared and cubed
+    fitted values in F form, and the number of negative fitted values, which has no p-value. A count
+    cannot be negative, so every negative fitted value is a prediction the model's linear form makes
+    impossible to meet.
     """
     rows = []
     for key, fit in fits.items():
@@ -163,14 +200,23 @@ def specification(fits: dict) -> pd.DataFrame:
 
 
 def negative_fitted_years(fit) -> np.ndarray:
+    """Return the years whose fitted value is below zero.
+
+    Takes one result from fit_baselines.
+    """
     return fit.years[fit.fittedvalues.to_numpy() < 0]
 
 
 def influence(fits: dict) -> pd.DataFrame:
-    """The N_INFLUENTIAL years with the largest Cook's distance in each fit."""
+    """Return the N_INFLUENTIAL most influential years of each fit.
+
+    Takes the dict from fit_baselines and returns, per fit, the years with the largest Cook's
+    distance, ranked from 1, with their distances.
+    """
     rows = []
     for (outcome, name), fit in fits.items():
         distances = OLSInfluence(fit).cooks_distance[0].to_numpy()
+        # A stable sort keeps tied distances in year order, so the ranking is the same every run.
         order = np.argsort(distances, kind="stable")[::-1][:N_INFLUENTIAL]
         for rank, i in enumerate(order, start=1):
             rows.append(
@@ -186,15 +232,19 @@ def influence(fits: dict) -> pd.DataFrame:
 
 
 def slope_inference(fits: dict) -> pd.DataFrame:
-    """The slope's standard error and p-value, plain and with Newey-West (HAC) errors.
+    """Return the slope's plain and Newey-West standard errors and p-values.
 
-    The HAC errors use a Bartlett kernel with newey_west_lags(n) lags. se_ratio says
-    how many times larger the HAC standard error is than the plain one.
+    Takes the dict from fit_baselines and returns one row per fit with the slope, its plain standard
+    error and p-value, the Newey-West lag length, the HAC standard error and p-value, and se_ratio,
+    how many times larger the HAC standard error is. The HAC errors use a Bartlett kernel with
+    newey_west_lags(n) lags.
     """
     rows = []
     for (outcome, name), fit in fits.items():
         lags = newey_west_lags(int(fit.nobs))
         hac = fit.get_robustcov_results(cov_type="HAC", maxlags=lags)
+        # get_robustcov_results returns plain arrays rather than labelled Series, so the slope
+        # is found by position.
         i = list(fit.params.index).index(PREDICTOR)
         se_ols, se_hac = fit.bse[PREDICTOR], hac.bse[i]
         rows.append(
@@ -219,6 +269,8 @@ def _kpss(series: np.ndarray, terms: str) -> tuple[float, float, str, int]:
         warnings.simplefilter("always", InterpolationWarning)
         result = kpss(series, regression=terms, nlags=KPSS_LAGS, result_object=True)
     bound = ""
+    # Only the interpolation warning is consumed here; any other warning, such as a notice
+    # of a statsmodels API change, is raised again so it stays visible.
     for w in caught:
         if issubclass(w.category, InterpolationWarning):
             bound = "<" if "smaller" in str(w.message) else ">"
@@ -228,10 +280,14 @@ def _kpss(series: np.ndarray, terms: str) -> tuple[float, float, str, int]:
 
 
 def stationarity(global_analysis: pd.DataFrame) -> pd.DataFrame:
-    """ADF (null: unit root) and KPSS (null: stationary) for each series, levels and differences.
+    """Return ADF and KPSS results for every series, in levels and differences.
 
-    A series looks stationary when ADF rejects and KPSS does not; when ADF does not
-    reject and KPSS does, it looks like it has a unit root.
+    Takes the step 04 global table and tests each of STATIONARITY_SERIES over STATIONARITY_WINDOW
+    only, with the terms in STATIONARITY_TERMS. Returns one row per series, form and test with the
+    statistic, p-value, lags and decision at ALPHA. ADF has the null of a unit root and KPSS of
+    stationarity. p_bound is "<" or ">" where a KPSS p-value is the edge of statsmodels' table
+    rather than an interpolated value. A series looks stationary when ADF rejects and KPSS does not;
+    when ADF does not reject and KPSS does, it looks like it has a unit root.
     """
     data = window(global_analysis, STATIONARITY_WINDOW)
     rows = []
@@ -270,7 +326,11 @@ def stationarity(global_analysis: pd.DataFrame) -> pd.DataFrame:
 
 
 def stationarity_verdicts(tests: pd.DataFrame) -> pd.DataFrame:
-    """One verdict per series and form from the ADF and KPSS decisions at ALPHA."""
+    """Return one stationarity verdict per series and form.
+
+    Takes the table from stationarity and returns stationary when ADF rejects and KPSS does not,
+    unit root when KPSS rejects and ADF does not, and inconclusive otherwise.
+    """
     wide = tests.pivot_table(index=["series", "form"], columns="test", values="rejects", sort=False)
     wide = wide.astype(bool)
     verdict = np.select(
@@ -282,7 +342,11 @@ def stationarity_verdicts(tests: pd.DataFrame) -> pd.DataFrame:
 
 
 def residual_acf(fit, nlags: int = ACF_LAGS) -> pd.DataFrame:
-    """Autocorrelation of the residuals with Bartlett 95% bands around zero."""
+    """Return the autocorrelation of a fit's residuals at lags 1 to nlags.
+
+    Takes one result from fit_baselines and returns, per lag, the autocorrelation and the half-width
+    of the Bartlett 95% band around zero.
+    """
     result = acf(fit.resid, nlags=nlags, alpha=ALPHA, result_object=True)
     values = result.acf
     band = result.confint[:, 1] - values
@@ -320,6 +384,11 @@ FAILURE_MEANING = {
 
 
 def fmt_p(p, bound: str = "") -> str:
+    """Return a p-value formatted for the report.
+
+    Tiny values become "< 0.001" and others get three decimals; a missing value becomes an empty
+    string. bound "<" or ">" marks a KPSS table edge and gives "< 0.01" or "> 0.10".
+    """
     if bound == "<":
         return f"< {p:.2f}"
     if bound == ">":
@@ -330,6 +399,7 @@ def fmt_p(p, bound: str = "") -> str:
 
 
 def fmt_stat(value, digits: int = 2) -> str:
+    """Return a statistic with thousands separators and the given decimals."""
     return f"{value:,.{digits}f}"
 
 
@@ -347,7 +417,11 @@ def _stat_p(lookup, key, test, digits=2) -> str:
 
 
 def render(parts: dict) -> str:
-    """The diagnostics report as markdown. parts holds the tables the script computed."""
+    """Return the diagnostics report as markdown.
+
+    Takes the dict the script computed: the fits and the table from each test family. Every number
+    and every verdict in the text comes from parts, so the prose changes with the data.
+    """
     fits, summary = parts["fits"], parts["summary"]
     tests = pd.concat(
         [
@@ -737,6 +811,7 @@ def render(parts: dict) -> str:
 
 
 def fmt_years(years) -> str:
+    """Return the range of years as first-last, or "none" when there are none."""
     years = list(years)
     if not years:
         return "none"

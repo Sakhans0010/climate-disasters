@@ -114,6 +114,8 @@ def test_policy_validation_catches_each_problem(overrides, expected):
 
 
 def test_all_policy_problems_reported_together():
+    # SPI twice is a duplicate, RUZ is well formed but not a code in the data, and "bad" is
+    # malformed: three separate problems.
     policy = fake_policy(
         emdat_iso=["SPI", "SPI", "SCG", "SUN", "KAZ"],
         iso_stable=["ESP", "RUZ", "G_YUG", "G_SUN", "bad"],
@@ -122,6 +124,7 @@ def test_all_policy_problems_reported_together():
 
 
 def test_blank_policy_cell_is_reported_as_unmapped():
+    # Only DFR has a blank unit type, and the fake events hold exactly one DFR row.
     policy = fake_policy(unit_type=["subnational_merged", None, "a", "b", "c"])
     df = countries.harmonise(fake_events(), policy)
     with pytest.raises(countries.CountryValidationError, match="1 rows without unit_type"):
@@ -130,6 +133,8 @@ def test_blank_policy_cell_is_reported_as_unmapped():
 
 @pytest.mark.parametrize("code", ["SUN", "YUG", "CSK"])
 def test_dissolved_code_in_1995_fails(code):
+    # YUG and CSK are not in the fake policy, so they pass through to iso_modern unchanged,
+    # which is how they reach the check.
     events = fake_events(codes=(code,), years=[1995])
     with pytest.raises(countries.CountryValidationError, match="from 1992 onwards"):
         countries.validate(countries.harmonise(events, fake_policy()))

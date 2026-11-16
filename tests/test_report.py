@@ -134,6 +134,8 @@ def test_ols_recovers_a_known_line():
 
 
 def test_durbin_watson_known_values():
+    # Residuals that alternate in sign make every difference large, giving 3.0, while two
+    # runs of equal sign leave two differences at zero, giving 1.0.
     assert report.durbin_watson(np.array([1.0, -1.0, 1.0, -1.0])) == pytest.approx(3.0)
     assert report.durbin_watson(np.array([1.0, 1.0, -1.0, -1.0])) == pytest.approx(1.0)
 

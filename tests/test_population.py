@@ -29,6 +29,8 @@ def read(tmp_path, rows, metadata):
     return population.tidy(population.read_raw(*write(tmp_path, rows, metadata)))
 
 
+# WLD has an empty Region and INX is missing from the metadata, the two ways an
+# aggregate appears in the real files. PSE has a blank population for 1993.
 ROWS = [
     ("CHN", 1180000000, 1190000000),
     ("WLD", 5600000000, 5700000000),

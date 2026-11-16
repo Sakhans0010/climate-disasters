@@ -71,6 +71,10 @@ STYLE = {
 
 @contextmanager
 def style():
+    """Apply the thesis style to every figure created or saved inside this context.
+
+    matplotlib's own settings are restored on exit.
+    """
     with matplotlib.rc_context(STYLE):
         yield
 
@@ -78,8 +82,9 @@ def style():
 def save(fig: Figure, folder: Path, stem: str) -> list[Path]:
     """Write the figure as vector PDF and 300 dpi PNG, and return both paths.
 
-    The PDF is written without a creation date, so rerunning the pipeline on the same
-    data gives identical files and git only shows a change when a figure really changed.
+    Takes a figure, an output folder, created if needed, and a file stem. The PDF is written without
+    a creation date, so rerunning the pipeline on the same data gives identical files and git only
+    shows a change when a figure really changed.
     """
     folder.mkdir(parents=True, exist_ok=True)
     pdf, png = folder / f"{stem}.pdf", folder / f"{stem}.png"
@@ -94,15 +99,15 @@ DECADE_OFFSETS = {"climate_related": -1.0, "geophysical": 1.0}
 
 
 def panel_label(ax, label: str) -> None:
-    """A bold panel label such as (a), just above the top left corner of the axes."""
+    """Draw a bold panel label such as (a) just above the top left of ax."""
     ax.text(0, 1.02, label, transform=ax.transAxes, fontweight="bold", ha="left", va="bottom")
 
 
 def missing_deaths_figure(shares: pd.DataFrame) -> Figure:
-    """Share of country-events without a death count by decade, climate-related and geophysical.
+    """Return Figure 3.2, the share without a death count by decade.
 
-    shares is report.missing_share_by_decade: one row per decade, with its starting year,
-    tick label, and each group's share and 95% interval.
+    Takes the table from report.missing_share_by_decade and draws climate-related and geophysical
+    events with their 95% intervals as error bars.
     """
     with style():
         fig = Figure(figsize=(WIDTH_INCHES, 2.6))
@@ -136,7 +141,11 @@ def missing_deaths_figure(shares: pd.DataFrame) -> Figure:
 
 
 def global_series_figure(global_analysis: pd.DataFrame) -> Figure:
-    """Distinct events per year by group above the NOAA anomaly, sharing the year axis."""
+    """Return Figure 3.3, events per year above the NOAA anomaly.
+
+    Takes the step 04 global table and draws distinct events per year by group in panel (a) and the
+    anomaly in panel (b), sharing the year axis.
+    """
     with style():
         fig = Figure(figsize=(WIDTH_INCHES, 4.2))
         top, bottom = fig.subplots(2, 1, sharex=True, height_ratios=[3, 2])
@@ -170,7 +179,11 @@ SIGN_COLOURS = {"above": "#4D4D4D", "below": "#B3B3B3"}
 
 
 def residuals_figure(years, residuals) -> Figure:
-    """Residuals by year as bars coloured by sign, so runs above and below zero stand out."""
+    """Return Figure 4.1, residuals by year as bars coloured by sign.
+
+    Takes years and residuals of the same length. Residuals above the fitted line are dark grey and
+    those below light grey, so runs of the same sign stand out.
+    """
     years, residuals = pd.Series(years).to_numpy(), pd.Series(residuals).to_numpy()
     above = residuals >= 0
     with style():
@@ -199,7 +212,11 @@ def residuals_figure(years, residuals) -> Figure:
 
 
 def acf_figure(acf_table: pd.DataFrame) -> Figure:
-    """Autocorrelation by lag as stems, with the 95% band around zero shaded."""
+    """Return Figure 4.2, the autocorrelation of residuals by lag.
+
+    Takes the table from diagnostics.residual_acf and draws each lag as a stem, with the 95% band
+    around zero shaded.
+    """
     with style():
         fig = Figure(figsize=(WIDTH_INCHES, 2.4))
         ax = fig.add_subplot()

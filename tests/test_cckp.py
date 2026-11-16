@@ -80,6 +80,8 @@ def test_validation_catches_each_problem(tmp_path, data, expected):
 
 
 def test_all_problems_reported_together(tmp_path):
+    # A lowercase code, a January label where the file uses July, and a text value: three
+    # problems in a single entry.
     raw = cckp.read_raw(write(tmp_path, {"ab1": {"1901-01": "x"}}))
     assert len(cckp.find_problems(raw)) == 3
 

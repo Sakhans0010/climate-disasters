@@ -23,11 +23,20 @@ log = logging.getLogger("06_diagnostics")
 
 
 def shown(path: Path) -> Path:
-    """Paths inside the repository are logged relative to it, which keeps the log readable."""
+    """Return path relative to the repository root when it lies inside it.
+
+    Paths outside the repository are returned unchanged. Logging relative paths keeps the log
+    readable.
+    """
     return path.relative_to(paths.ROOT) if path.is_relative_to(paths.ROOT) else path
 
 
 def main(report_path: Path, figures: Path) -> None:
+    """Diagnose the 2025 regression and write the report and Figures 4.1 and 4.2.
+
+    Reads the step 04 global table, runs every diagnostic and logs the key results. The report goes
+    to report_path and the figures to figures.
+    """
     log.info("Reading %s", shown(paths.GLOBAL_ANALYSIS))
     global_analysis = pd.read_csv(paths.GLOBAL_ANALYSIS)
 
