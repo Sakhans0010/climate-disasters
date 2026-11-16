@@ -4,7 +4,7 @@ This repository holds the analysis code for my MSc Data Science thesis at the Un
 
 Between the 1950s and the 2000s, recorded climate-related disasters rose about thirteen-fold and geophysical disasters about four-fold, over the same period in which global temperatures rose. A simple regression of yearly disaster counts on temperature gives an R² of 0.79, which was the headline result of the original thesis. The revised work asks how much of that rise reflects a changing climate and how much reflects better reporting. It does so with count models that control for time, regression with ARIMA errors, and a negative control: geophysical disasters such as earthquakes, which temperature cannot cause but which are subject to the same improvements in reporting. Country-level warming maps, spatial statistics and panel models extend the analysis below the global scale.
 
-**Status.** The pipeline is being rebuilt step by step. Steps 01 to 05 are complete; the table under *Running the pipeline* shows what follows.
+**Status.** The pipeline is being rebuilt step by step. Steps 01 to 06 are complete; the table under *Running the pipeline* shows what follows.
 
 ## Setting up
 
@@ -36,6 +36,7 @@ Each step is a script in `scripts/`, run from the repository root in numerical o
 | 03 | `03_aggregate.py` | `data/processed/`: yearly and country-year counts by disaster group | Done |
 | 04 | `04_join_covariates.py` | `data/processed/global_analysis.csv` and `country_year_analysis.csv`: counts joined to NOAA anomalies, CCKP country temperatures and population | Done |
 | 05 | `05_data_report.py` | `reports/data_report.md` and `reports/figures/`: data-quality report and Chapter 3 figures | Done |
+| 06 | `06_diagnostics.py` | `reports/diagnostics_report.md` and Figures 4.1-4.2: diagnostics of the 2025 baseline regression | Done |
 
 ```bash
 python scripts/01_load_emdat.py
@@ -43,6 +44,7 @@ python scripts/02_harmonise_countries.py
 python scripts/03_aggregate.py
 python scripts/04_join_covariates.py
 python scripts/05_data_report.py
+python scripts/06_diagnostics.py
 ```
 
 ## Tests

@@ -162,3 +162,58 @@ def global_series_figure(global_analysis: pd.DataFrame) -> Figure:
         bottom.set_xlim(global_analysis["year"].min(), global_analysis["year"].max())
         fig.align_ylabels([top, bottom])
     return fig
+
+
+# Residual signs are drawn in greys, because any hue could be read as one of the
+# disaster groups, which own the palette's colours throughout the thesis.
+SIGN_COLOURS = {"above": "#4D4D4D", "below": "#B3B3B3"}
+
+
+def residuals_figure(years, residuals) -> Figure:
+    """Residuals by year as bars coloured by sign, so runs above and below zero stand out."""
+    years, residuals = pd.Series(years).to_numpy(), pd.Series(residuals).to_numpy()
+    above = residuals >= 0
+    with style():
+        fig = Figure(figsize=(WIDTH_INCHES, 2.6))
+        ax = fig.add_subplot()
+        ax.bar(
+            years[above],
+            residuals[above],
+            width=0.8,
+            color=SIGN_COLOURS["above"],
+            label="Above the fitted line",
+        )
+        ax.bar(
+            years[~above],
+            residuals[~above],
+            width=0.8,
+            color=SIGN_COLOURS["below"],
+            label="Below the fitted line",
+        )
+        ax.axhline(0, color="0.3", linewidth=0.6)
+        ax.set_xlim(years.min() - 1, years.max() + 1)
+        ax.set_xlabel("Year")
+        ax.set_ylabel("Residual (country-events)")
+        ax.legend(loc="upper left")
+    return fig
+
+
+def acf_figure(acf_table: pd.DataFrame) -> Figure:
+    """Autocorrelation by lag as stems, with the 95% band around zero shaded."""
+    with style():
+        fig = Figure(figsize=(WIDTH_INCHES, 2.4))
+        ax = fig.add_subplot()
+        lags = acf_table["lag"].to_numpy()
+        ax.fill_between(
+            lags, -acf_table["band"], acf_table["band"], color="0.85", linewidth=0, label="95% band"
+        )
+        ax.vlines(lags, 0, acf_table["acf"], color=OKABE_ITO["black"], linewidth=1.2)
+        ax.plot(lags, acf_table["acf"], "o", markersize=3.5, color=OKABE_ITO["black"])
+        ax.axhline(0, color="0.3", linewidth=0.6)
+        ax.set_xticks(range(0, int(lags.max()) + 1, 5))
+        ax.set_xlim(0, lags.max() + 0.5)
+        ax.set_ylim(-0.5, 1)
+        ax.set_xlabel("Lag (years)")
+        ax.set_ylabel("Autocorrelation")
+        ax.legend(loc="upper right")
+    return fig

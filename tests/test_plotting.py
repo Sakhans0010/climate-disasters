@@ -5,6 +5,7 @@ from __future__ import annotations
 import struct
 
 import pandas as pd
+from matplotlib.colors import to_hex
 
 from climate_disasters import plotting
 
@@ -108,3 +109,17 @@ def test_saved_png_keeps_the_thesis_width(tmp_path):
         png = plotting.save(fig, tmp_path, "fig")[1]
         width = struct.unpack(">I", png.read_bytes()[16:20])[0]
         assert width == round(plotting.WIDTH_INCHES * plotting.PNG_DPI)
+
+
+def test_residual_bars_use_neutral_greys():
+    years = range(1901, 1911)
+    residuals = [1, -1, 2, -2, 3, -3, 1, -1, 2, -2]
+    ax = plotting.residuals_figure(years, residuals).axes[0]
+    colours = {to_hex(bar.get_facecolor()) for bar in ax.patches}
+    assert colours == {
+        plotting.SIGN_COLOURS["above"].lower(),
+        plotting.SIGN_COLOURS["below"].lower(),
+    }
+    assert colours.isdisjoint(c.lower() for c in plotting.GROUP_COLOURS.values())
+    labels = [t.get_text() for t in ax.get_legend().get_texts()]
+    assert labels == ["Above the fitted line", "Below the fitted line"]
