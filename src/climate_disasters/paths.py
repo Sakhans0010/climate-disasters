@@ -39,9 +39,11 @@ SOURCES = REFERENCE / "sources.csv"
 
 GLOBAL_ANALYSIS = PROCESSED / "global_analysis.csv"
 COUNTRY_YEAR_ANALYSIS = PROCESSED / "country_year_analysis.csv"
+GLOBAL_MODEL_ESTIMATES = PROCESSED / "global_model_estimates.csv"
 
 DATA_REPORT = REPORTS / "data_report.md"
 DIAGNOSTICS_REPORT = REPORTS / "diagnostics_report.md"
+GLOBAL_MODELS_REPORT = REPORTS / "global_models_report.md"
 
 # The 2025 yearly table, kept for the replication check. It is git-ignored with the rest
 # of the archive's data files, so it exists only where the original data were kept.

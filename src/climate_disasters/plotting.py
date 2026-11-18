@@ -11,9 +11,11 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import matplotlib
+import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
-from matplotlib.ticker import PercentFormatter
+from matplotlib.lines import Line2D
+from matplotlib.ticker import FixedLocator, NullLocator, PercentFormatter
 
 # Okabe and Ito's palette stays distinguishable under the common forms of colour blindness.
 OKABE_ITO = {
@@ -233,4 +235,159 @@ def acf_figure(acf_table: pd.DataFrame) -> Figure:
         ax.set_xlabel("Lag (years)")
         ax.set_ylabel("Autocorrelation")
         ax.legend(loc="upper right")
+    return fig
+
+
+# Rows of Figure 5.1, top to bottom, with the label shown on the axis.
+RATIO_MODELS = {
+    "nb_prespecified": "Linear trend (pre-specified)",
+    "nb_main": "Selected trend (main)",
+    "stacked_main": "Negative control (ratio of IRRs)",
+}
+CHANGE_MODELS = {
+    "log_first_differences": "Log first differences",
+    "stacked_log_first_differences": "Negative control, year to year",
+}
+WINDOW_MARKERS = {"1901-2021": "o", "2000-2021": "s"}
+
+# The two groups are drawn just above and below each row so their intervals stay apart.
+GROUP_OFFSETS = {"climate_related": -0.15, "geophysical": 0.15, "climate_vs_geophysical": 0.0}
+
+
+def _effect_panel(
+    ax, rows: pd.DataFrame, models: dict[str, str], reference: float, to_axis=float
+) -> None:
+    labels = []
+    position = 0
+    for model, label in models.items():
+        for window, marker in WINDOW_MARKERS.items():
+            subset = rows[(rows["model"] == model) & (rows["window"] == window)]
+            for row in subset.itertuples():
+                effect, low, high = (to_axis(v) for v in (row.effect, row.ci_low, row.ci_high))
+                ax.errorbar(
+                    effect,
+                    position + GROUP_OFFSETS[row.group],
+                    xerr=[[effect - low], [high - effect]],
+                    fmt=marker,
+                    markersize=4,
+                    capsize=2,
+                    elinewidth=0.9,
+                    color=GROUP_COLOURS.get(row.group, OKABE_ITO["black"]),
+                )
+            labels.append(f"{label}, {window}")
+            position += 1
+    ax.axvline(reference, color="0.6", linewidth=0.6)
+    ax.set_yticks(range(len(labels)), labels)
+    ax.set_ylim(len(labels) - 0.5, -0.5)
+
+
+def anomaly_effects_figure(estimates: pd.DataFrame) -> Figure:
+    """Return Figure 5.1, the anomaly effect of each model and window with 95% intervals.
+
+    Takes the estimates table from global_models.estimates, primary outcome only. Panel
+    (a) shows rate ratios per °C on a log axis: the pre-specified and the main negative
+    binomial for each group, and the negative-control ratio of rate ratios. Panel (b)
+    shows percent change per °C from first differences of log counts (zero years dropped)
+    for each group, and the year-to-year negative-control test, also on a log axis so
+    that both panels compare the groups on a relative scale. Climate-related estimates
+    are blue, geophysical vermillion and the negative-control tests black; the marker
+    shape gives the window.
+    """
+    with style():
+        fig = Figure(figsize=(WIDTH_INCHES, 5.0))
+        top, bottom = fig.subplots(2, 1, height_ratios=[len(RATIO_MODELS), len(CHANGE_MODELS)])
+        _effect_panel(top, estimates, RATIO_MODELS, reference=1.0)
+        top.set_xscale("log")
+        # Plain ratios at doublings read more easily than matplotlib's powers of ten.
+        shown = estimates[estimates["model"].isin(RATIO_MODELS)]
+        low, high = shown["ci_low"].min(), shown["ci_high"].max()
+        ticks = [2.0**k for k in range(-6, 7) if low / 1.5 <= 2.0**k <= high * 1.5]
+        top.set_xticks(ticks, [f"{v:g}" for v in ticks])
+        top.xaxis.set_minor_locator(NullLocator())
+        top.set_xlabel("Rate ratio per °C (log scale)")
+        # Percent changes are drawn as the factor 1 + change on a log axis, the same scale as
+        # the rate ratios above, and labelled back in percent.
+        _effect_panel(
+            bottom, estimates, CHANGE_MODELS, reference=1.0, to_axis=lambda v: 1 + v / 100
+        )
+        bottom.set_xscale("log")
+        shown = estimates[estimates["model"].isin(CHANGE_MODELS)]
+        low, high = 1 + shown["ci_low"].min() / 100, 1 + shown["ci_high"].max() / 100
+        # Percent labels are wider than ratios, so only every second doubling is labelled.
+        doublings = [2.0**k for k in range(-6, 7) if low / 1.5 <= 2.0**k <= high * 1.5]
+        labelled = [f for f in doublings if round(np.log2(f)) % 2 == 0]
+        bottom.set_xticks(
+            labelled, [f"{100 * (f - 1):+.0f}%".replace("+0%", "0%") for f in labelled]
+        )
+        bottom.xaxis.set_minor_locator(FixedLocator([f for f in doublings if f not in labelled]))
+        bottom.set_xlabel("Percent change per °C (log scale)")
+        for ax, label in [(top, "(a)"), (bottom, "(b)")]:
+            panel_label(ax, label)
+        handles = [
+            Line2D([], [], color=GROUP_COLOURS[g], marker="o", linestyle="")
+            for g in ["climate_related", "geophysical"]
+        ] + [
+            Line2D([], [], color=OKABE_ITO["black"], marker="o", linestyle=""),
+            Line2D([], [], color="0.4", marker="o", linestyle=""),
+            Line2D([], [], color="0.4", marker="s", linestyle=""),
+        ]
+        names = [
+            "Climate-related",
+            "Geophysical",
+            "Climate vs geophysical",
+            "1901-2021",
+            "2000-2021",
+        ]
+        fig.legend(handles, names, loc="outside lower center", ncols=3)
+    return fig
+
+
+# Out-of-sample models are told apart by grey and line style, because the palette's hues
+# belong to the disaster groups.
+MODEL_STYLES = {
+    "linear_2025": {"color": "#4D4D4D", "linestyle": "-", "label": "2025 linear model"},
+    "trend_only_nb": {"color": "#4D4D4D", "linestyle": "--", "label": "Trend only (NB)"},
+    "trend_anomaly_nb": {"color": "#8C8C8C", "linestyle": "-.", "label": "Trend + anomaly (NB)"},
+    "naive": {"color": "#8C8C8C", "linestyle": ":", "label": "Naive (2000 value)"},
+}
+
+
+def out_of_sample_figure(predictions: pd.DataFrame) -> Figure:
+    """Return Figure 5.2, observed counts for 2001-2021 against each model's predictions.
+
+    Takes the table from global_models.out_of_sample_predictions and draws one panel per
+    group: the observed counts in the group's colour, named in a legend inside the panel,
+    and each model's predictions in grey, told apart by line style in the shared legend.
+    """
+    with style():
+        fig = Figure(figsize=(WIDTH_INCHES, 4.6))
+        axes = fig.subplots(2, 1, sharex=True)
+        for ax, group, label in zip(
+            axes, ["climate_related", "geophysical"], ["(a)", "(b)"], strict=True
+        ):
+            rows = predictions[predictions["group"] == group]
+            observed = rows.drop_duplicates("year")
+            for model, line_style in MODEL_STYLES.items():
+                model_rows = rows[rows["model"] == model]
+                ax.plot(model_rows["year"], model_rows["predicted"], linewidth=1.2, **line_style)
+            ax.plot(
+                observed["year"],
+                observed["observed"],
+                marker="o",
+                markersize=3.5,
+                color=GROUP_COLOURS[group],
+                label="Observed",
+            )
+            ax.set_ylim(0, None)
+            ax.set_ylabel(f"{GROUP_LABELS[group]} events")
+            # Observed counts take each panel's group colour, so each panel names its own.
+            ax.legend(loc="upper left", handles=[ax.get_lines()[-1]])
+            panel_label(ax, label)
+        years = predictions["year"]
+        axes[-1].set_xticks(range(int(years.min()), int(years.max()) + 1, 4))
+        axes[-1].set_xlabel("Year")
+        handles, names = axes[0].get_legend_handles_labels()
+        models = [(h, n) for h, n in zip(handles, names, strict=True) if n != "Observed"]
+        handles, names = [h for h, _ in models], [n for _, n in models]
+        fig.legend(handles, names, loc="outside lower center", ncols=3)
     return fig
