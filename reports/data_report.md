@@ -9,7 +9,7 @@ Provider, version, licence and download date come from `data/reference/sources.c
 | Source | Version | Years | Size | Licence | Downloaded |
 | --- | --- | --- | --- | --- | --- |
 | EM-DAT, CRED, UCLouvain, via the Kaggle dataset "ALL Natural Disasters 1900-2021 / EOSDIS" by brsdincer | to confirm | 1900-2021 | 16,126 country-events | EM-DAT terms of use, redistribution restricted | to confirm |
-| NOAA National Centers for Environmental Information, Climate at a Glance | to confirm | 1901-2022 | 122 years | to confirm | to confirm |
+| NOAA National Centers for Environmental Information, Climate at a Glance | to confirm | 1901-2022 | 122 years | Public domain (United States), NCEI Open Data Policy | to confirm |
 | World Bank Climate Change Knowledge Portal | CRU TS 4.10 | 1901-2025 | 244 countries | CC BY 4.0 | 2026-11-08 |
 | World Bank World Development Indicators, SP.POP.TOTL | last updated 2026-10-08 | 1960-2025 | 217 countries | CC BY 4.0 | 2026-11-08 |
 

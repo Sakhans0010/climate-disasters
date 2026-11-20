@@ -1,8 +1,10 @@
 """Reading and validating the NOAA global temperature anomaly series.
 
-The file is NOAA NCEI's Climate at a Glance export of global land and ocean annual
+The main file is NOAA NCEI's Climate at a Glance export of global land and ocean annual
 anomalies, one row per year. It does not state its baseline period, which data/README.md
-records as still to be confirmed.
+records as still to be confirmed. Step 08 also reads the land-only series, exported in
+the current Climate at a Glance layout: lines starting with # (title, units and base
+period), then Year and "Departure from Average".
 """
 
 from __future__ import annotations
@@ -12,23 +14,26 @@ from pathlib import Path
 import pandas as pd
 
 COLUMNS = {"Year": "year", "Anomaly": "anomaly"}
+LAND_COLUMNS = {"Year": "year", "Departure from Average": "anomaly"}
 
 
 class NoaaValidationError(ValueError):
     """Raised when the anomaly series breaks an assumption later steps rely on."""
 
 
-def read_raw(path: Path) -> pd.DataFrame:
-    """Read the NOAA export and return its year and anomaly columns.
+def read_raw(path: Path, columns: dict[str, str] = COLUMNS) -> pd.DataFrame:
+    """Read a NOAA export and return its year and anomaly columns.
 
-    The anomaly is a nullable float, and a value that is not a number becomes missing, which
-    find_problems reports. Raises NoaaValidationError if Year or Anomaly is missing.
+    columns maps the file's column names to year and anomaly; LAND_COLUMNS reads the
+    land-only export, whose # header lines are skipped. The anomaly is a nullable float,
+    and a value that is not a number becomes missing, which find_problems reports. Raises
+    NoaaValidationError if an expected column is missing.
     """
-    raw = pd.read_csv(path)
-    missing = sorted(set(COLUMNS) - set(raw.columns))
+    raw = pd.read_csv(path, comment="#")
+    missing = sorted(set(columns) - set(raw.columns))
     if missing:
         raise NoaaValidationError(f"{path.name} is missing expected columns: {missing}")
-    df = raw[list(COLUMNS)].rename(columns=COLUMNS)
+    df = raw[list(columns)].rename(columns=columns)
     df["anomaly"] = pd.to_numeric(df["anomaly"], errors="coerce").astype("Float64")
     return df
 

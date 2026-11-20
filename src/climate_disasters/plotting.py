@@ -13,8 +13,11 @@ from pathlib import Path
 import matplotlib
 import numpy as np
 import pandas as pd
+from matplotlib.cm import ScalarMappable
+from matplotlib.colors import BoundaryNorm
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 from matplotlib.ticker import FixedLocator, NullLocator, PercentFormatter
 
 # Okabe and Ito's palette stays distinguishable under the common forms of colour blindness.
@@ -390,4 +393,108 @@ def out_of_sample_figure(predictions: pd.DataFrame) -> Figure:
         models = [(h, n) for h, n in zip(handles, names, strict=True) if n != "Observed"]
         handles, names = [h for h, _ in models], [n for _, n in models]
         fig.legend(handles, names, loc="outside lower center", ncols=3)
+    return fig
+
+
+EQUAL_EARTH = "EPSG:8857"
+
+# No-data polygons are hatched as well as grey, because a plain light grey would look
+# like the near-white centre of the diverging warming scale.
+NO_DATA_STYLE = {"facecolor": "#E6E6E6", "edgecolor": "#B0B0B0", "hatch": "////", "linewidth": 0.1}
+BORDER_STYLE = {"edgecolor": "white", "linewidth": 0.15}
+
+# Width of one colour band on the warming map, in °C. The bands are the same width on
+# both sides of 0, so slight cooling looks as faint as it is.
+WARMING_STEP = 0.25
+FDR_OUTLINE = {"edgecolor": "black", "linewidth": 0.9}
+
+# Conventional LISA colours: strong red and blue for clusters, light ones for outliers.
+CLUSTER_COLOURS = {
+    "High-High": "#B2182B",
+    "Low-Low": "#2166AC",
+    "High-Low": "#EF8A62",
+    "Low-High": "#67A9CF",
+    "Not significant": "#C8C8C8",
+}
+
+
+def _map_axes(fig):
+    ax = fig.add_subplot()
+    ax.set_axis_off()
+    return ax
+
+
+def _no_data_handle(label="No data"):
+    return Patch(label=label, **{k: v for k, v in NO_DATA_STYLE.items() if k != "linewidth"})
+
+
+def warming_map(geodata, column: str = "warming") -> Figure:
+    """Return Figure 5.3, a choropleth of warming in the Equal Earth projection.
+
+    Takes unit polygons in longitude and latitude with the warming column, missing where
+    a polygon has no value; polygons to be left off the map must already be removed.
+    Colours are ColorBrewer RdBu, reversed so that red is warming, in WARMING_STEP bands
+    symmetric about 0 and wide enough to hold the largest absolute value.
+    """
+    projected = geodata.to_crs(EQUAL_EARTH)
+    values = projected[column]
+    limit = WARMING_STEP * np.ceil(values.abs().max() / WARMING_STEP)
+    levels = np.arange(-limit, limit + WARMING_STEP / 2, WARMING_STEP)
+    cmap = matplotlib.colormaps["RdBu_r"]
+    norm = BoundaryNorm(levels, cmap.N)
+    with style():
+        fig = Figure(figsize=(WIDTH_INCHES, 3.6))
+        grid = fig.add_gridspec(2, 2, height_ratios=[1, 0.045], width_ratios=[0.8, 0.2])
+        ax = fig.add_subplot(grid[0, :])
+        ax.set_axis_off()
+        projected[values.isna()].plot(ax=ax, **NO_DATA_STYLE)
+        projected[values.notna()].plot(ax=ax, column=column, cmap=cmap, norm=norm, **BORDER_STYLE)
+        # Every band edge is ticked, but only whole degrees are labelled, because labels at
+        # each band edge run into each other at this width.
+        whole = [v for v in levels if float(v).is_integer()]
+        bar = fig.colorbar(
+            ScalarMappable(norm=norm, cmap=cmap),
+            cax=fig.add_subplot(grid[1, 0]),
+            orientation="horizontal",
+            ticks=whole,
+        )
+        bar.ax.set_xticklabels([f"{v:+.0f}".replace("+0", "0") for v in whole])
+        bar.ax.xaxis.set_minor_locator(FixedLocator([v for v in levels if v not in whole]))
+        bar.set_label("Warming, 1992-2021 minus 1901-1930 (°C)")
+        legend_ax = fig.add_subplot(grid[1, 1])
+        legend_ax.set_axis_off()
+        legend_ax.legend(handles=[_no_data_handle()], loc="center left", frameon=False)
+    return fig
+
+
+def clusters_map(geodata, column: str = "cluster", fdr_column: str = "significant_fdr") -> Figure:
+    """Return Figure 5.4, the LISA cluster map in the Equal Earth projection.
+
+    Takes unit polygons with the cluster column (a key of CLUSTER_COLOURS, or missing for
+    polygons without a value) and fdr_column, true where a unit survives the
+    Benjamini-Hochberg correction; those units get a thick black outline. Every cluster
+    type appears in the legend, with its count, even when no country falls in it.
+    """
+    projected = geodata.to_crs(EQUAL_EARTH)
+    with style():
+        fig = Figure(figsize=(WIDTH_INCHES, 3.6))
+        ax = _map_axes(fig)
+        projected[projected[column].isna()].plot(ax=ax, **NO_DATA_STYLE)
+        handles = []
+        for cluster, colour in CLUSTER_COLOURS.items():
+            subset = projected[projected[column] == cluster]
+            if not subset.empty:
+                subset.plot(ax=ax, color=colour, **BORDER_STYLE)
+            handles.append(Patch(facecolor=colour, label=f"{cluster} ({len(subset)})"))
+        handles.append(_no_data_handle())
+        survivors = projected[projected[fdr_column].eq(True)]
+        survivors.plot(ax=ax, facecolor="none", **FDR_OUTLINE)
+        handles.append(
+            Patch(
+                facecolor="none",
+                label=f"Significant after Benjamini-Hochberg ({len(survivors)})",
+                **FDR_OUTLINE,
+            )
+        )
+        fig.legend(handles=handles, loc="outside lower center", ncols=2)
     return fig

@@ -1,0 +1,13 @@
+cckp_iso,name,parent_adm0,lon_min,lon_max,lat_min,lat_max,note
+GUF,French Guiana,FRA,-55.0,-51.0,1.5,6.5,French Guiana; Natural Earth draws it inside France
+GLP,Guadeloupe,FRA,-62.0,-60.9,15.7,16.6,Guadeloupe; inside France in Natural Earth
+MTQ,Martinique,FRA,-61.3,-60.7,14.3,15.0,Martinique; inside France in Natural Earth
+REU,Réunion,FRA,55.0,56.0,-21.5,-20.7,Reunion; inside France in Natural Earth
+MYT,Mayotte,FRA,44.9,45.4,-13.1,-12.5,Mayotte; inside France in Natural Earth
+SJM,Svalbard and Jan Mayen,NOR,9.0,35.0,74.0,81.5,Svalbard and Bear Island; inside Norway in Natural Earth
+SJM,Svalbard and Jan Mayen,NOR,-9.5,-7.5,70.5,71.5,Jan Mayen; inside Norway in Natural Earth
+BES,"Bonaire, Sint Eustatius and Saba",NLD,-68.6,-68.0,11.9,12.5,Bonaire; inside the Netherlands in Natural Earth
+BES,"Bonaire, Sint Eustatius and Saba",NLD,-63.4,-62.8,17.3,17.8,Saba and Sint Eustatius; inside the Netherlands in Natural Earth
+TKL,Tokelau,NZL,-172.8,-171.0,-9.6,-8.3,Tokelau; inside New Zealand in Natural Earth
+CXR,Christmas Island,IOA,105.0,106.0,-11.0,-10.0,Christmas Island; one polygon with Cocos as Indian Ocean Territories
+CCK,Cocos (Keeling) Islands,IOA,96.5,97.2,-12.5,-11.8,Cocos (Keeling) Islands; one polygon with Christmas Island as Indian Ocean Territories

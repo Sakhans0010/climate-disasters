@@ -100,9 +100,11 @@ def sources_table(sources: pd.DataFrame, coverage: dict[str, dict[str, str]]) ->
     """Return one display row per input for the sources table.
 
     Takes data/reference/sources.csv and the dict from source_coverage, and returns provider,
-    version, years, size, licence and download date. Assumes every source in the CSV has an entry in
-    coverage.
+    version, years, size, licence and download date for the sources in coverage. Sources
+    used only by later steps, such as the Natural Earth boundaries, are left out, because
+    this table describes the inputs of steps 01 to 04.
     """
+    sources = sources[sources["source"].isin(coverage)].reset_index(drop=True)
     return pd.DataFrame(
         {
             "Source": sources["provider"],

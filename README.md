@@ -4,7 +4,7 @@ This repository holds the analysis code for my MSc Data Science thesis at the Un
 
 Between the 1950s and the 2000s, recorded climate-related disasters rose about thirteen-fold and geophysical disasters about four-fold, over the same period in which global temperatures rose. A simple regression of yearly disaster counts on temperature gives an R² of 0.79, which was the headline result of the original thesis. The revised work asks how much of that rise reflects a changing climate and how much reflects better reporting. It does so with count models that control for time, regression with ARIMA errors, and a negative control: geophysical disasters such as earthquakes, which temperature cannot cause but which are subject to the same improvements in reporting. Country-level warming maps, spatial statistics and panel models extend the analysis below the global scale.
 
-**Status.** The pipeline is being rebuilt step by step. Steps 01 to 07 are complete; the table under *Running the pipeline* shows what follows.
+**Status.** The pipeline is being rebuilt step by step. Steps 01 to 08 are complete; the table under *Running the pipeline* shows what follows.
 
 ## Setting up
 
@@ -38,6 +38,7 @@ Each step is a script in `scripts/`, run from the repository root in numerical o
 | 05 | `05_data_report.py` | `reports/data_report.md` and `reports/figures/`: data-quality report and Chapter 3 figures | Done |
 | 06 | `06_diagnostics.py` | `reports/diagnostics_report.md` and Figures 4.1-4.2: diagnostics of the 2025 baseline regression | Done |
 | 07 | `07_global_models.py` | `data/processed/global_model_estimates.csv`, `reports/global_models_report.md` and Figures 5.1-5.2: corrected global models for RQ1 and RQ2 | Done |
+| 08 | `08_country_warming.py` | `data/processed/country_warming.csv`, `reports/country_warming_report.md` and Figures 5.3-5.4: country warming and its spatial clustering (first half of RQ3) | Done |
 
 ```bash
 python scripts/01_load_emdat.py
@@ -47,6 +48,7 @@ python scripts/04_join_covariates.py
 python scripts/05_data_report.py
 python scripts/06_diagnostics.py
 python scripts/07_global_models.py
+python scripts/08_country_warming.py
 ```
 
 ## Tests

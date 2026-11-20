@@ -1,5 +1,8 @@
 # Exact versions the pipeline was last run and tested with (Python 3.13).
 # Packages for later work packages are added here when those steps are written.
+esda==2.10.0
+geopandas==1.2.0
+libpysal==4.15.1
 matplotlib==3.11.2
 numpy==2.5.3
 pandas==3.0.5

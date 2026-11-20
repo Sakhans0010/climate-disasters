@@ -1,5 +1,7 @@
 source,file,provider,version,licence,download_date,url
 emdat,raw/emdat_1900_2021.csv,"EM-DAT, CRED, UCLouvain, via the Kaggle dataset ""ALL Natural Disasters 1900-2021 / EOSDIS"" by brsdincer",to confirm,"EM-DAT terms of use, redistribution restricted",to confirm,to confirm
-noaa,raw/noaa_global_anomaly_1901_2022.csv,"NOAA National Centers for Environmental Information, Climate at a Glance",to confirm,to confirm,to confirm,to confirm
+noaa,raw/noaa_global_anomaly_1901_2022.csv,"NOAA National Centers for Environmental Information, Climate at a Glance",to confirm,"Public domain (United States), NCEI Open Data Policy",to confirm,to confirm
 cckp,raw/cckp_tas/cru_ts4.10_tas_annual_1901-2025_countries.json,"World Bank Climate Change Knowledge Portal",CRU TS 4.10,CC BY 4.0,2026-11-08,https://datacatalogapi.worldbank.org/ddhxext/v3/cckp/cru-x0.5_timeseries_tas_timeseries_annual_1901-2025_mean_historical_cru_ts4.10_mean/global_countries?_format=json
 population,raw/worldbank_population/API_SP.POP.TOTL_DS2_en_csv_v2_5254.csv,"World Bank World Development Indicators, SP.POP.TOTL",last updated 2026-10-08,CC BY 4.0,2026-11-08,to confirm
+natural_earth,raw/natural_earth/ne_10m_admin_0_countries.zip,"Natural Earth, Admin 0 Countries, 1:10m",5.1.1,Public domain,2026-11-18,https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_countries.zip
+noaa_land,raw/noaa_global_land_anomaly_1850_2025.csv,"NOAA National Centers for Environmental information, Climate at a Glance: Global Time Series, global land","published November 2026, no version number shown","Public domain (United States), NCEI Open Data Policy",2026-11-20,https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/global/time-series/globe/land/tavg/12/12/1850-2025/data.csv

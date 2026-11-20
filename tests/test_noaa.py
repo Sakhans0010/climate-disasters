@@ -41,3 +41,20 @@ def test_all_problems_reported_together(tmp_path):
 def test_real_series_covers_1901_2022():
     summary = noaa.summarise(noaa.validate(noaa.read_raw(paths.NOAA_RAW)))
     assert (summary["first_year"], summary["last_year"], summary["years"]) == (1901, 2022, 122)
+
+
+def test_reads_the_land_export_with_its_header(tmp_path):
+    text = (
+        '# Title: "Global Land January - December Average Temperature Departures"\n'
+        "# Units: Degrees Celsius\n# Base Period: 1901-2000\n"
+        "Year,Departure from Average\n1850,-0.52\n1851,-0.33\n"
+    )
+    df = noaa.read_raw(write(tmp_path, text), noaa.LAND_COLUMNS)
+    assert df["year"].tolist() == [1850, 1851]
+    assert df["anomaly"].tolist() == [-0.52, -0.33]
+
+
+@pytest.mark.skipif(not paths.NOAA_LAND_RAW.exists(), reason="NOAA land file not present locally")
+def test_real_land_series_covers_both_normals():
+    land = noaa.validate(noaa.read_raw(paths.NOAA_LAND_RAW, noaa.LAND_COLUMNS))
+    assert land["year"].min() <= 1901 and land["year"].max() >= 2021
