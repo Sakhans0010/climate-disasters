@@ -29,6 +29,7 @@ COUNTRY_YEAR_STABLE = PROCESSED / "country_year_stable.csv"
 NOAA_RAW = RAW / "noaa_global_anomaly_1901_2022.csv"
 NOAA_LAND_RAW = RAW / "noaa_global_land_anomaly_1850_2025.csv"
 CCKP_RAW = RAW / "cckp_tas" / "cru_ts4.10_tas_annual_1901-2025_countries.json"
+CCKP_PR_RAW = RAW / "cckp_pr" / "cru_ts4.10_pr_annual_1901-2025_countries.json"
 # The World Bank names its bulk files with a download-specific suffix (v2_5254), so a
 # fresh download needs these two names updated to match.
 POPULATION_RAW = RAW / "worldbank_population" / "API_SP.POP.TOTL_DS2_en_csv_v2_5254.csv"
@@ -49,6 +50,8 @@ DATA_REPORT = REPORTS / "data_report.md"
 DIAGNOSTICS_REPORT = REPORTS / "diagnostics_report.md"
 GLOBAL_MODELS_REPORT = REPORTS / "global_models_report.md"
 COUNTRY_WARMING_REPORT = REPORTS / "country_warming_report.md"
+PANEL_ESTIMATES = PROCESSED / "panel_estimates.csv"
+PANEL_REPORT = REPORTS / "panel_report.md"
 
 # The 2025 yearly table, kept for the replication check. It is git-ignored with the rest
 # of the archive's data files, so it exists only where the original data were kept.

@@ -498,3 +498,67 @@ def clusters_map(geodata, column: str = "cluster", fdr_column: str = "significan
         )
         fig.legend(handles=handles, loc="outside lower center", ncols=2)
     return fig
+
+
+# The groups sit just above and below each row; single-outcome rows sit on the row.
+PANEL_OFFSETS = {
+    "n_climate_related": -0.15,
+    "n_geophysical": 0.15,
+    "n_flood": 0.0,
+    "n_storm": 0.0,
+    "climate_vs_geophysical": 0.0,
+}
+PANEL_COLOURS = {
+    "n_climate_related": GROUP_COLOURS["climate_related"],
+    "n_geophysical": GROUP_COLOURS["geophysical"],
+    "n_flood": GROUP_COLOURS["climate_related"],
+    "n_storm": GROUP_COLOURS["climate_related"],
+    "climate_vs_geophysical": OKABE_ITO["black"],
+}
+
+
+def panel_effects_figure(estimates: pd.DataFrame) -> Figure:
+    """Return Figure 5.5, the temperature rate ratio per °C of every panel model.
+
+    Takes panel_specs.estimate's table and draws the current-year temperature effect with
+    its 95% interval for each specification, in the table's order, on a log axis.
+    Climate-related estimates are blue, geophysical vermillion, and the negative-control
+    ratio of rate ratios black. Floods and storms are climate-related types, so they are
+    blue; a grey line sets the exploratory and negative-control rows apart.
+    """
+    rows = estimates[estimates["term"] != "tas_lag1"]
+    labels = list(dict.fromkeys(rows["label"]))
+    with style():
+        fig = Figure(figsize=(WIDTH_INCHES, 4.4))
+        ax = fig.subplots()
+        for row in rows.itertuples():
+            position = labels.index(row.label) + PANEL_OFFSETS[row.outcome]
+            ax.errorbar(
+                row.irr,
+                position,
+                xerr=[[row.irr - row.ci_low], [row.ci_high - row.irr]],
+                fmt="o",
+                markersize=4,
+                capsize=2,
+                elinewidth=0.9,
+                color=PANEL_COLOURS[row.outcome],
+            )
+        for first in [rows["exploratory"], rows["spec"] == "stacked"]:
+            ax.axhline(labels.index(rows.loc[first, "label"].iloc[0]) - 0.5, color="0.8", lw=0.6)
+        ax.axvline(1.0, color="0.6", linewidth=0.6)
+        ax.set_yticks(range(len(labels)), labels)
+        ax.set_ylim(len(labels) - 0.5, -0.5)
+        ax.set_xscale("log")
+        low, high = rows["ci_low"].min(), rows["ci_high"].max()
+        ticks = [v / 10 for v in range(5, 21) if low * 0.95 <= v / 10 <= high * 1.05]
+        ax.set_xticks(ticks, [f"{v:g}" for v in ticks])
+        ax.xaxis.set_minor_locator(NullLocator())
+        ax.set_xlabel("Rate ratio per 1 °C, within countries (log scale)")
+        handles = [
+            Line2D([], [], color=GROUP_COLOURS["climate_related"], marker="o", linestyle=""),
+            Line2D([], [], color=GROUP_COLOURS["geophysical"], marker="o", linestyle=""),
+            Line2D([], [], color=OKABE_ITO["black"], marker="o", linestyle=""),
+        ]
+        names = ["Climate-related", "Geophysical", "Climate-related vs geophysical"]
+        fig.legend(handles, names, loc="outside lower center", ncols=3)
+    return fig

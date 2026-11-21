@@ -115,16 +115,26 @@ def tidy(raw: pd.DataFrame) -> pd.DataFrame:
     file stay missing and nothing is interpolated. Assumes the table passed validate, since a
     malformed label would fail the year conversion.
     """
+    df = annual_values(raw, "tas")
+    df["tas_anomaly"] = df["tas"] - df["iso"].map(baseline_means(df))
+    return df
+
+
+def annual_values(raw: pd.DataFrame, name: str) -> pd.DataFrame:
+    """Return one row per country and year with the file's value in a column called name.
+
+    Takes a validated raw table from any CCKP variable in the same layout, such as
+    temperature or precipitation, and returns iso (after CODE_ALIASES), year and the value,
+    sorted by country and year. Nulls stay missing.
+    """
     df = pd.DataFrame(
         {
             "iso": raw["code"].replace(CODE_ALIASES),
             "year": raw["label"].str.extract(LABEL_FORMAT, expand=False).astype("int64"),
-            "tas": pd.to_numeric(raw["value"]).astype("Float64"),
+            name: pd.to_numeric(raw["value"]).astype("Float64"),
         }
     )
-    df = df.sort_values(["iso", "year"], ignore_index=True)
-    df["tas_anomaly"] = df["tas"] - df["iso"].map(baseline_means(df))
-    return df
+    return df.sort_values(["iso", "year"], ignore_index=True)
 
 
 def baseline_means(df: pd.DataFrame) -> pd.Series:
