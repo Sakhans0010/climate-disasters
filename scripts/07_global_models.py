@@ -18,7 +18,15 @@ from pathlib import Path
 
 import pandas as pd
 
-from climate_disasters import global_models, paths, plotting
+from climate_disasters import (
+    diagnostics,
+    global_models,
+    global_models_report,
+    global_out_of_sample,
+    global_trends,
+    paths,
+    plotting,
+)
 
 log = logging.getLogger("07_global_models")
 
@@ -45,12 +53,12 @@ def main(estimates_path: Path, report_path: Path, figures: Path) -> None:
 
     correlation = global_models.year_anomaly_correlation(global_analysis)
     estimates = global_models.estimates(global_analysis)
-    predictions = global_models.out_of_sample_predictions(global_analysis)
-    errors = global_models.out_of_sample_errors(predictions)
+    predictions = global_out_of_sample.out_of_sample_predictions(global_analysis)
+    errors = global_out_of_sample.out_of_sample_errors(predictions)
 
     for row in correlation.itertuples():
         log.info("correlation of year and anomaly, %s: %.3f", row.window, row.correlation)
-    primary = estimates[estimates["outcome"] == global_models.PRIMARY_OUTCOME]
+    primary = estimates[estimates["outcome"] == global_trends.PRIMARY_OUTCOME]
     shown_models = [
         "nb_prespecified",
         "nb_main",
@@ -66,8 +74,8 @@ def main(estimates_path: Path, report_path: Path, figures: Path) -> None:
             row.group,
             row.window,
             detail if isinstance(detail, str) else "",
-            global_models.ci(row),
-            global_models.diagnostics.fmt_p(row.p_value),
+            global_models_report.ci(row),
+            diagnostics.fmt_p(row.p_value),
         )
     for row in errors.itertuples():
         log.info(
@@ -81,7 +89,9 @@ def main(estimates_path: Path, report_path: Path, figures: Path) -> None:
     for row in not_converged.drop_duplicates(["outcome", "group", "window", "trend"]).itertuples():
         log.info("did not converge: %s %s %s %s", row.outcome, row.group, row.window, row.trend)
     failed = [
-        name for name, holds in global_models.expected_pattern(estimates).items() if not holds
+        name
+        for name, holds in global_models_report.expected_pattern(estimates).items()
+        if not holds
     ]
     if failed:
         log.warning("interpretation left out of the report; pattern checks failed: %s", failed)
@@ -105,7 +115,7 @@ def main(estimates_path: Path, report_path: Path, figures: Path) -> None:
         "oos_errors": errors,
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(global_models.render(parts))
+    report_path.write_text(global_models_report.render(parts))
     written.append(report_path)
     for path in written:
         log.info("Wrote %s", shown(path))

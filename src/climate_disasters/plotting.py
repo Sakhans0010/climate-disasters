@@ -358,7 +358,7 @@ MODEL_STYLES = {
 def out_of_sample_figure(predictions: pd.DataFrame) -> Figure:
     """Return Figure 5.2, observed counts for 2001-2021 against each model's predictions.
 
-    Takes the table from global_models.out_of_sample_predictions and draws one panel per
+    Takes the table from global_out_of_sample.out_of_sample_predictions and draws one panel per
     group: the observed counts in the group's colour, named in a legend inside the panel,
     and each model's predictions in grey, told apart by line style in the shared legend.
     """
@@ -403,6 +403,21 @@ EQUAL_EARTH = "EPSG:8857"
 NO_DATA_STYLE = {"facecolor": "#E6E6E6", "edgecolor": "#B0B0B0", "hatch": "////", "linewidth": 0.1}
 BORDER_STYLE = {"edgecolor": "white", "linewidth": 0.15}
 
+# Borders are simplified for drawing only, after projection, so the map PDFs stay small
+# enough for Overleaf. At 6.3 inches and 300 dpi one pixel spans about 18 km of the
+# world, so a tolerance well under that cannot be seen. Areas, centroids and neighbours
+# come from the full geometries in boundaries.py and do not change.
+MAP_SIMPLIFY_METRES = 3000
+
+
+def _drawn(geodata):
+    """Return geodata in Equal Earth with borders simplified for drawing."""
+    equal_area = geodata.to_crs(EQUAL_EARTH)
+    return equal_area.set_geometry(
+        equal_area.geometry.simplify(MAP_SIMPLIFY_METRES, preserve_topology=True)
+    )
+
+
 # Width of one colour band on the warming map, in °C. The bands are the same width on
 # both sides of 0, so slight cooling looks as faint as it is.
 WARMING_STEP = 0.25
@@ -436,7 +451,7 @@ def warming_map(geodata, column: str = "warming") -> Figure:
     Colours are ColorBrewer RdBu, reversed so that red is warming, in WARMING_STEP bands
     symmetric about 0 and wide enough to hold the largest absolute value.
     """
-    projected = geodata.to_crs(EQUAL_EARTH)
+    projected = _drawn(geodata)
     values = projected[column]
     limit = WARMING_STEP * np.ceil(values.abs().max() / WARMING_STEP)
     levels = np.arange(-limit, limit + WARMING_STEP / 2, WARMING_STEP)
@@ -458,7 +473,10 @@ def warming_map(geodata, column: str = "warming") -> Figure:
             orientation="horizontal",
             ticks=whole,
         )
-        bar.ax.set_xticklabels([f"{v:+.0f}".replace("+0", "0") for v in whole])
+        # Typeset minus signs, not hyphens, as the axis formatters would draw them.
+        bar.ax.set_xticklabels(
+            ["0" if v == 0 else f"{v:+.0f}".replace("-", "\u2212") for v in whole]
+        )
         bar.ax.xaxis.set_minor_locator(FixedLocator([v for v in levels if v not in whole]))
         bar.set_label("Warming, 1992-2021 minus 1901-1930 (°C)")
         legend_ax = fig.add_subplot(grid[1, 1])
@@ -475,7 +493,7 @@ def clusters_map(geodata, column: str = "cluster", fdr_column: str = "significan
     Benjamini-Hochberg correction; those units get a thick black outline. Every cluster
     type appears in the legend, with its count, even when no country falls in it.
     """
-    projected = geodata.to_crs(EQUAL_EARTH)
+    projected = _drawn(geodata)
     with style():
         fig = Figure(figsize=(WIDTH_INCHES, 3.6))
         ax = _map_axes(fig)
@@ -517,6 +535,11 @@ PANEL_COLOURS = {
 }
 
 
+# The figure says which row was fixed in advance; the estimates table and report keep
+# the specification's own label.
+PANEL_ROW_LABELS = {"Main model": "Main model (pre-specified)"}
+
+
 def panel_effects_figure(estimates: pd.DataFrame) -> Figure:
     """Return Figure 5.5, the temperature rate ratio per °C of every panel model.
 
@@ -546,7 +569,7 @@ def panel_effects_figure(estimates: pd.DataFrame) -> Figure:
         for first in [rows["exploratory"], rows["spec"] == "stacked"]:
             ax.axhline(labels.index(rows.loc[first, "label"].iloc[0]) - 0.5, color="0.8", lw=0.6)
         ax.axvline(1.0, color="0.6", linewidth=0.6)
-        ax.set_yticks(range(len(labels)), labels)
+        ax.set_yticks(range(len(labels)), [PANEL_ROW_LABELS.get(lab, lab) for lab in labels])
         ax.set_ylim(len(labels) - 0.5, -0.5)
         ax.set_xscale("log")
         low, high = rows["ci_low"].min(), rows["ci_high"].max()
