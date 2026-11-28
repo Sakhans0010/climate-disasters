@@ -1,10 +1,10 @@
-# Climate signal or reporting artefact? Global disaster records, 1901–2021
+# Climate signal or reporting artefact? Global disaster records, 1901-2021
 
 This repository holds the analysis code for my MSc Data Science thesis at the University of the West of England, Bristol (submitted January 2025, revised November 2026).
 
 Between the 1950s and the 2000s, recorded climate-related disasters rose about thirteen-fold and geophysical disasters about four-fold, over the same period in which global temperatures rose. A simple regression of yearly disaster counts on temperature gives an R² of 0.79, which was the headline result of the original thesis. The revised work asks how much of that rise reflects a changing climate and how much reflects better reporting. It does so with count models that control for time, regression with ARIMA errors, and a negative control: geophysical disasters such as earthquakes, which temperature cannot cause but which are subject to the same improvements in reporting. Country-level warming maps, spatial statistics and panel models extend the analysis below the global scale.
 
-**Status.** The pipeline is being rebuilt step by step. Steps 01 to 09 are complete; the table under *Running the pipeline* shows what follows.
+**Status.** All nine pipeline steps are complete. The table under *Running the pipeline* lists what each one produces.
 
 ## Setting up
 
@@ -19,7 +19,7 @@ pip install -e .
 
 `requirements.txt` pins the packages the code imports directly, while `requirements-lock.txt` pins every installed package including their dependencies, as last tested with Python 3.13, so `pip install -r requirements-lock.txt` reproduces that environment exactly.
 
-The editable install (`pip install -e .`) makes the `climate_disasters` package importable from every script and notebook without path workarounds. In VS Code, open the folder and accept the recommended extensions; the interpreter, test runner and formatter are already configured in `.vscode/`.
+The editable install (`pip install -e .`) makes the `climate_disasters` package importable from every script and notebook without path workarounds. In VS Code, open the folder and accept the recommended extensions. The interpreter, test runner and formatter are already configured in `.vscode/`.
 
 ## Getting the data
 
@@ -65,11 +65,11 @@ The unit tests use small synthetic tables, so they run without the restricted da
 
 ```text
 src/climate_disasters/   reusable functions, one module per data source or method
-scripts/                 numbered pipeline steps; thin wrappers around the package
+scripts/                 numbered pipeline steps, thin wrappers around the package
 tests/                   unit and integration tests
 data/                    raw, interim, processed and reference data (see data/README.md)
 reports/                 generated reports and the figures used in the thesis
-notebooks/               exploration only; nothing in the thesis depends on a notebook
+notebooks/               exploration only, not used by the thesis
 archive/original_2025/   the code as submitted in January 2025, kept unchanged
 ```
 

@@ -187,7 +187,7 @@ def pair_gap(tas: pd.DataFrame, first: str, second: str) -> pd.DataFrame:
     """Return the mean and spread of first's tas minus second's in each of GAP_PERIODS.
 
     For neighbours on one island the gap between their temperatures should stay roughly
-    constant; a gap that shifts between periods points to a change in station coverage
+    constant. A gap that shifts between periods points to a change in station coverage
     rather than in climate.
     """
     wide = tas.pivot(index="year", columns="iso", values="tas").astype(float)

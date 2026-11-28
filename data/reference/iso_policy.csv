@@ -1,15 +1,15 @@
 emdat_iso,emdat_name,iso_modern,iso_stable,unit_type,note
-SPI,Canary Is,ESP,ESP,subnational_merged,Canary Islands are part of Spain but EM-DAT codes them separately; merged because covariates are national.
-AZO,Azores Islands,PRT,PRT,subnational_merged,Azores are part of Portugal but EM-DAT codes them separately; merged because covariates are national.
-DFR,Germany Fed Rep,DEU,DEU,historical_merged,West Germany; merged into unified Germany so the series has one key across 1990.
-DDR,Germany Dem Rep,DEU,DEU,historical_merged,East Germany; merged into unified Germany so the series has one key across 1990.
-YMN,Yemen Arab Rep,YEM,YEM,historical_merged,"North Yemen; merged into Yemen, unified in 1990."
-YMD,Yemen P Dem Rep,YEM,YEM,historical_merged,"South Yemen; merged into Yemen, unified in 1990."
+SPI,Canary Is,ESP,ESP,subnational_merged,Canary Islands are part of Spain but EM-DAT codes them separately. Merged because covariates are national.
+AZO,Azores Islands,PRT,PRT,subnational_merged,Azores are part of Portugal but EM-DAT codes them separately. Merged because covariates are national.
+DFR,Germany Fed Rep,DEU,DEU,historical_merged,West Germany. Merged into unified Germany so the series has one key across 1990.
+DDR,Germany Dem Rep,DEU,DEU,historical_merged,East Germany. Merged into unified Germany so the series has one key across 1990.
+YMN,Yemen Arab Rep,YEM,YEM,historical_merged,"North Yemen. Merged into Yemen, unified in 1990."
+YMD,Yemen P Dem Rep,YEM,YEM,historical_merged,"South Yemen. Merged into Yemen, unified in 1990."
 SCG,Serbia Montenegro,SRB,G_YUG,historical_merged,"Serbia and Montenegro, 16 events 1992-2006. Mapped to Serbia as the continuing state, so MNE has no rows before 2007 and Montenegro looks event-free in the modern panel until then."
-SUN,Soviet Union,SUN,G_SUN,historical,"Soviet Union; its events cannot be split among successors, so it keeps its own code. Last row 1991, before the modern panel starts."
-YUG,Yugoslavia,YUG,G_YUG,historical,"Yugoslavia; its events cannot be split among successors, so it keeps its own code. Last row 1990, before the modern panel starts."
-CSK,Czechoslovakia,CSK,G_CSK,historical,"Czechoslovakia; its events cannot be split between successors, so it keeps its own code. Last row 1987, before the modern panel starts."
-ANT,Netherlands Antilles,ANT,G_ANT,historical,"Netherlands Antilles, dissolved in 2010. Keeps its own code, so one 1995 row enters the modern panel as ANT; step 04 decides how to treat it."
+SUN,Soviet Union,SUN,G_SUN,historical,"Soviet Union. Its events cannot be split among successors, so it keeps its own code. Last row 1991, before the modern panel starts."
+YUG,Yugoslavia,YUG,G_YUG,historical,"Yugoslavia. Its events cannot be split among successors, so it keeps its own code. Last row 1990, before the modern panel starts."
+CSK,Czechoslovakia,CSK,G_CSK,historical,"Czechoslovakia. Its events cannot be split between successors, so it keeps its own code. Last row 1987, before the modern panel starts."
+ANT,Netherlands Antilles,ANT,G_ANT,historical,"Netherlands Antilles, dissolved in 2010. Keeps its own code, so one 1995 row enters the modern panel as ANT, and step 04 decides how to treat it."
 ARM,Armenia,ARM,G_SUN,successor,"Successor of the Soviet Union, independent from 1991. EM-DAT codes a 1931 event here while other events of the period use SUN, so only iso_stable is consistent before 1992."
 AZE,Azerbaijan,AZE,G_SUN,successor,"Successor of the Soviet Union, independent from 1991. EM-DAT codes a 1902 event here while other events of the period use SUN, so only iso_stable is consistent before 1992."
 BLR,Belarus,BLR,G_SUN,successor,"Successor of the Soviet Union, independent from 1991."
@@ -29,8 +29,8 @@ SVN,Slovenia,SVN,G_YUG,successor,Successor of Yugoslavia.
 HRV,Croatia,HRV,G_YUG,successor,Successor of Yugoslavia.
 BIH,Bosnia and Herzegovina,BIH,G_YUG,successor,Successor of Yugoslavia.
 MKD,Macedonia (the former Yugoslav Republic of),MKD,G_YUG,successor,Successor of Yugoslavia.
-SRB,Serbia,SRB,G_YUG,successor,Successor of Yugoslavia. Rows start in 2007; earlier events are coded SCG.
-MNE,Montenegro,MNE,G_YUG,successor,Successor of Yugoslavia. Rows start in 2007; earlier events are coded SCG and sit under SRB.
+SRB,Serbia,SRB,G_YUG,successor,"Successor of Yugoslavia. Rows start in 2007, because earlier events are coded SCG."
+MNE,Montenegro,MNE,G_YUG,successor,"Successor of Yugoslavia. Rows start in 2007, because earlier events are coded SCG and sit under SRB."
 CZE,Czech Republic (the),CZE,G_CSK,successor,"Successor of Czechoslovakia, independent from 1993."
 SVK,Slovakia,SVK,G_CSK,successor,"Successor of Czechoslovakia, independent from 1993."
 SXM,Sint Maarten (Dutch part),SXM,G_ANT,successor,"Successor of the Netherlands Antilles, separate from 2010. One row, in 2017."

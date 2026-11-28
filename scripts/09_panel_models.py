@@ -35,11 +35,7 @@ log = logging.getLogger("09_panel_models")
 
 
 def shown(path: Path) -> Path:
-    """Return path relative to the repository root when it lies inside it.
-
-    Paths outside the repository are returned unchanged. Logging relative paths keeps the
-    log readable.
-    """
+    """Return path relative to the repository root, or unchanged if it lies outside it."""
     return path.relative_to(paths.ROOT) if path.is_relative_to(paths.ROOT) else path
 
 
@@ -89,7 +85,7 @@ def main(table_path: Path, report_path: Path, figures: Path) -> None:
     }
 
     log.info(
-        "%d units, %d country-years; within-country sd %.3f °C",
+        "%d units, %d country-years, within-country sd %.3f °C",
         panel["iso"].nunique(),
         len(panel),
         sd,
@@ -111,7 +107,7 @@ def main(table_path: Path, report_path: Path, figures: Path) -> None:
         table = found["repeats"]
         long_runs = table[table["longest"] >= panel_data.LONG_RUN]
         log.info(
-            "%s repeats the previous year in %d country-years, %d units; long runs: %s",
+            "%s repeats the previous year in %d country-years in %d units, long runs: %s",
             name,
             int(table["n_repeats"].sum()),
             len(table),
@@ -119,7 +115,7 @@ def main(table_path: Path, report_path: Path, figures: Path) -> None:
         )
     failed = [k for k, v in panel_report.expected_pattern(parts).items() if not v]
     if failed:
-        log.warning("interpretation left out of the report; pattern checks failed: %s", failed)
+        log.warning("interpretation left out of the report, pattern checks failed: %s", failed)
 
     table_path.parent.mkdir(parents=True, exist_ok=True)
     estimates.to_csv(table_path, index=False)

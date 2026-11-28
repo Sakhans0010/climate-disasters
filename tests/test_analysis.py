@@ -15,7 +15,7 @@ YEARS = list(range(*analysis.PANEL_YEARS)) + [analysis.PANEL_YEARS[1]]
 
 
 def fake_modern() -> pd.DataFrame:
-    """ESP and HTI have events; TWN has events but no population."""
+    """ESP and HTI have events, and TWN has events but no population."""
     rows = []
     for code in ["ESP", "HTI", "TWN"]:
         for year in YEARS:

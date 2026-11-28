@@ -24,7 +24,7 @@ class NoaaValidationError(ValueError):
 def read_raw(path: Path, columns: dict[str, str] = COLUMNS) -> pd.DataFrame:
     """Read a NOAA export and return its year and anomaly columns.
 
-    columns maps the file's column names to year and anomaly; LAND_COLUMNS reads the
+    columns maps the file's column names to year and anomaly. LAND_COLUMNS reads the
     land-only export, whose # header lines are skipped. The anomaly is a nullable float,
     and a value that is not a number becomes missing, which find_problems reports. Raises
     NoaaValidationError if an expected column is missing.

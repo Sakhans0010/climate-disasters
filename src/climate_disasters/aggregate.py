@@ -80,8 +80,8 @@ def country_year_modern(df: pd.DataFrame) -> pd.DataFrame:
     Takes the classified, harmonised events and returns n_events, deaths_reported and
     deaths_n_missing by group and in total for every unit and year, zero where nothing was recorded.
     The units are the iso_modern codes with at least one event in that window, other than SUN, YUG
-    and CSK. A country with no recorded event in the window is absent here; step 04 widens the panel
-    to every country in the covariate data.
+    and CSK. A country with no recorded event in the window is absent here, and step 04 widens the
+    panel to every country in the covariate data.
     """
     kept = df[~df["iso_modern"].isin(countries.DISSOLVED_CODES)]
     return _panel(kept, "iso_modern", MODERN_FIRST_YEAR)
@@ -92,8 +92,8 @@ def country_year_stable(df: pd.DataFrame) -> pd.DataFrame:
 
     Takes the classified, harmonised events and returns the same measures as country_year_modern for
     every unit and year. The units are the iso_stable codes with at least one event in that window.
-    A country with no recorded event is absent here; step 04 widens the panel to every country in
-    the covariate data.
+    A country with no recorded event is absent here, and step 04 widens the panel to every country
+    in the covariate data.
     """
     return _panel(df, "iso_stable", emdat.FIRST_YEAR)
 

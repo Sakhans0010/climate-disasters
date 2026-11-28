@@ -29,7 +29,7 @@ TOP_UNITS = 5
 
 
 # CRU TS falls back on climatology where no station is near, which freezes a value from
-# one year to the next. Values are stored to 0.01, so one repeat can be chance; three or
+# one year to the next. Values are stored to 0.01, so one repeat can be chance. Three or
 # more identical years in a row are treated as a long run, which chance cannot explain.
 LONG_RUN = 3
 
@@ -63,7 +63,7 @@ def lagged(values: pd.DataFrame, column: str) -> pd.DataFrame:
     """Return iso, year and column_lag1, the value of column in the previous calendar year.
 
     Takes a table with iso, year and column. The lag comes from the full series, so the
-    first sample year still has one; a missing previous year gives a missing lag.
+    first sample year still has one. A missing previous year gives a missing lag.
     """
     shifted = values[["iso", "year", column]].assign(year=values["year"] + 1)
     return shifted.rename(columns={column: f"{column}_lag1"})
@@ -149,7 +149,7 @@ def within_sd(panel: pd.DataFrame, column: str = "tas", two_way: bool = True) ->
     """Return the standard deviation of column after removing country means, and year means.
 
     With two_way, the residual from regressing column on country and year dummies, which
-    is the variation the fixed-effects models use; without it, deviations from each
+    is the variation the fixed-effects models use. Without it, deviations from each
     country's mean only.
     """
     values = panel[column].astype(float)

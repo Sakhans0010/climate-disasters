@@ -71,7 +71,7 @@ def test_sharp_outliers_flag_only_a_country_unlike_all_its_neighbours():
     table = pd.DataFrame({"iso": ["A", "B", "C", "D"], "warming": [1.8, 1.1, 1.2, 1.4]})
     neighbours = {"A": ["B", "C", "D"], "B": ["A", "C", "D"], "C": ["A", "B"], "D": ["B", "C"]}
     flagged = warming.sharp_outliers(table, neighbours)
-    # A is 0.4 above its highest neighbour; D is 0.2 above its highest, inside the margin.
+    # A is 0.4 above its highest neighbour, and D is 0.2 above its highest, inside the margin.
     assert list(flagged["iso"]) == ["A"]
     assert flagged.iloc[0]["outside_by"] == pytest.approx(0.4)
 

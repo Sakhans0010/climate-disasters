@@ -15,7 +15,6 @@ from pathlib import Path
 
 import pandas as pd
 
-# Raw column name -> name used throughout the project.
 COLUMNS = {
     "Year": "year",
     "Seq": "seq",
@@ -117,7 +116,7 @@ def tidy(raw: pd.DataFrame) -> pd.DataFrame:
     df["start_year"] = pd.to_numeric(df["start_year"], errors="coerce").astype("Int64")
 
     # Deaths and affected stay as nullable integers. A blank cell means EM-DAT has no
-    # figure, which is not the same as zero; the 2025 version of this analysis summed
+    # figure, which is not the same as zero. The 2025 version of this analysis summed
     # blanks as zeros, and that is exactly what this keeps from happening again.
     df["deaths"] = pd.to_numeric(df["deaths"], errors="coerce").astype("Int64")
     df["affected"] = pd.to_numeric(df["affected"], errors="coerce").astype("Int64")

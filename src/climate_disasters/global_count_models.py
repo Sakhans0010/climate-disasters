@@ -1,6 +1,6 @@
 """Negative binomial models of yearly counts for step 07, and the stacked negative control.
 
-The main model is an NB2 with a year trend plus the NOAA anomaly; the trend is chosen
+The main model is an NB2 with a year trend plus the NOAA anomaly. The trend is chosen
 among the candidates by AIC without seeing the anomaly. The stacked model fits both
 groups at once, so its interaction compares the anomaly effect on climate-related
 events with that on geophysical events.
@@ -51,7 +51,7 @@ def _quiet_fit(fit):
 
     Optimiser warnings are expected near the edge of the parameter space, such as a
     negative binomial whose dispersion is close to zero, and SARIMAX warns about its
-    starting values for some orders in the grid; they are recorded with the estimate
+    starting values for some orders in the grid. They are recorded with the estimate
     rather than printed. Any other warning is raised again so it stays visible.
     """
     with warnings.catch_warnings(record=True) as caught:
@@ -74,7 +74,7 @@ def fit_nb(y: pd.Series, exog: pd.DataFrame, hac_lags: int | None = None):
     """Fit an NB2 negative binomial of y on exog and return the statsmodels result.
 
     With hac_lags the covariance is Newey-West (HAC, Bartlett kernel) with that many
-    lags; without it the covariance is the usual one, which is enough for comparing
+    lags. Without it the covariance is the usual one, which is enough for comparing
     AIC because the likelihood does not depend on the covariance.
     """
     model = sm.NegativeBinomial(y.astype(float), exog, loglike_method="nb2")
@@ -278,7 +278,7 @@ def negative_control(global_analysis: pd.DataFrame, outcome: str) -> pd.DataFram
     counts more than to geophysical ones. The trend is chosen by AIC among trend-only
     stacked fits, as in select_trend. Errors are Driscoll-Kraay (HAC on sums over each
     year), which allows for both groups being correlated within a year. Both groups share
-    one dispersion parameter. Returns one row per window and trend; stacked_main marks
+    one dispersion parameter. Returns one row per window and trend. stacked_main marks
     the chosen trend and stacked_sensitivity covers all of them.
     """
     rows = []
@@ -304,7 +304,7 @@ def extended_spline_models(global_analysis: pd.DataFrame, outcome: str) -> pd.Da
     """Fit the NB2 and the stacked test with EXTENDED_SPLINES over EXTENDED_WINDOW.
 
     A sensitivity check added after the anomaly-blind rule chose its most flexible
-    candidate: it shows whether the estimates move once the trend is more flexible
+    candidate. It shows whether the estimates move once the trend is more flexible
     still. These fits take no part in choosing the main specification. Returns rows
     labelled nb_extended_splines (one per group and trend) and stacked_extended_splines
     (one per trend), with the trend-only AIC for comparison with the candidates'.

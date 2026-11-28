@@ -3,8 +3,8 @@
 The groups follow EM-DAT's own subgroups rather than disaster types, so the choice
 can be cited against the EM-DAT classification. Climate-related events are the ones
 whose hazards temperature can plausibly affect. Geophysical events are the negative
-control: they are subject to the same improvements in reporting, but warming cannot
-cause them.
+control, because they are subject to the same improvements in reporting but warming
+cannot cause them.
 """
 
 from __future__ import annotations

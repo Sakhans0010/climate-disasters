@@ -41,7 +41,7 @@ def out_of_sample_predictions(global_analysis: pd.DataFrame) -> pd.DataFrame:
 
     The models are the 2025 linear regression of count on anomaly, a linear-trend NB2,
     the same NB2 plus the anomaly, and a naive model that repeats the last training
-    value. Every fit sees only the training rows; the test rows are used only to build
+    value. Every fit sees only the training rows. The test rows are used only to build
     the predictors and to compare. Returns one row per group, model and test year.
     """
     train, test = split_train_test(global_analysis)

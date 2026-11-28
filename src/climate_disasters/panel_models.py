@@ -7,8 +7,8 @@ to the mean. Negative binomial is not used because its fixed-effects version doe
 remove country effects properly (Allison and Waterman 2002).
 
 Units with no event in any year have no finite country effect and carry no information
-about temperature, so they are dropped and listed before fitting; this comes from the
-estimator, not from a sample choice. conditional_check repeats the temperature
+about temperature, so they are dropped and listed before fitting. The estimator
+requires this, so it is not a sample choice. conditional_check repeats the temperature
 coefficient by a different route, the conditional likelihood with the country effects
 conditioned out, as a check on the dummy-variable fit.
 """
@@ -94,8 +94,8 @@ def design(
     Every unit gets a dummy, so there is no constant. Time dummies leave out every time
     key that falls in the first year, one per group in the stacked model, because the
     unit dummies already set each group's level there. With trend, each unit also gets
-    its own linear trend in years since the first year, except the first unit: the unit
-    trends add up to one common trend, which the time dummies already span.
+    its own linear trend in years since the first year, except the first unit, because
+    the unit trends add up to one common trend, which the time dummies already span.
     """
     units = pd.get_dummies(data[unit], prefix="unit", prefix_sep=":", dtype=float)
     times = pd.get_dummies(data[time].astype(str), prefix="time", prefix_sep=":", dtype=float)
@@ -122,7 +122,7 @@ def fit(
 
     Takes the panel, the outcome count, the regressors, the unit and time keys of the
     fixed effects and the cluster key. Unidentified units are dropped first and recorded.
-    Clustered errors use CLUSTER_CORRECTION; Driscoll-Kraay errors sum scores within each
+    Clustered errors use CLUSTER_CORRECTION. Driscoll-Kraay errors sum scores within each
     calendar year and allow autocorrelation up to diagnostics.newey_west_lags years.
     """
     dropped = unidentified_units(data, outcome, unit, trend)
@@ -169,7 +169,7 @@ def fit(
 def stack(panel: pd.DataFrame, outcomes: dict[str, str], regressors: list[str]) -> pd.DataFrame:
     """Return the panel stacked once per group, ready for fit with group-specific effects.
 
-    outcomes maps each group to its count column; the first group is the reference.
+    outcomes maps each group to its count column, and the first group is the reference.
     Adds count, group, unit (country by group), time (year by group) and, for each
     regressor, regressor_x_<group> for every group but the reference, so that each
     interaction is that group's coefficient minus the reference group's.

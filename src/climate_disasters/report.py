@@ -468,8 +468,8 @@ def render(parts: dict) -> str:
         "",
         "## Sources",
         "",
-        "Provider, version, licence and download date come from `data/reference/sources.csv`; "
-        'years and size come from the files themselves. Entries marked "to confirm" are still '
+        "Provider, version, licence and download date come from `data/reference/sources.csv`, "
+        'and years and size come from the files themselves. Entries marked "to confirm" are still '
         "being checked.",
         "",
         markdown_table(parts["sources"]),
@@ -481,9 +481,9 @@ def render(parts: dict) -> str:
         "distinct "
         f"events, because {fmt_count(events_summary['multi_country_events'])} events affected "
         "more than "
-        f"one country. {fmt_share(overall['country_events'])} of country-events have no death "
-        "count; "
-        f"counted per event, {fmt_share(overall['events'])} of events have no death figure in any "
+        f"one country. Of the country-events, {fmt_share(overall['country_events'])} have no "
+        "death count. "
+        f"Counted per event, {fmt_share(overall['events'])} of events have no death figure in any "
         "of "
         "their rows. Tables in this report count missing deaths per country-event, because EM-DAT "
         "records deaths for each affected country.",
@@ -520,8 +520,8 @@ def render(parts: dict) -> str:
         "![Figure 3.2](figures/fig3_2_missing_deaths.png)",
         "",
         "*Figure 3.2.* Share of country-events without a recorded death count by decade, for "
-        "climate-related and geophysical disasters, with 95% Wilson score confidence intervals; "
-        "the last point covers 2020 and 2021 only. Before 1950 neither group has more than "
+        "climate-related and geophysical disasters, with 95% Wilson score confidence intervals. "
+        "The last point covers 2020 and 2021 only. Before 1950 neither group has more than "
         f"{early_max_rows} country-events in a decade, so the early shares rest on few events.",
         "",
         "## Global series",
@@ -539,7 +539,7 @@ def render(parts: dict) -> str:
         "",
         f"Step 02 maps {len(mappings)} EM-DAT codes that change in at least one of the two country "
         "keys. The modern key places each event on today's borders for the panel that starts in "
-        "1993; the stable key groups each dissolved state with its successors, so a unit means the "
+        "1993. The stable key groups each dissolved state with its successors, so a unit means the "
         "same territory across the whole record. `data/reference/iso_policy.csv` gives the reason "
         "for each mapping.",
         "",

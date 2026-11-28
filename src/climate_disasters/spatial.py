@@ -18,7 +18,7 @@ from libpysal import weights
 from statsmodels.stats.multitest import multipletests
 
 # Mean Earth radius in km. Passing a radius makes libpysal measure great-circle (arc)
-# distance on longitude and latitude; distances in an equal-area projection are not
+# distance on longitude and latitude. Distances in an equal-area projection are not
 # true distances.
 EARTH_RADIUS_KM = 6371.0088
 
@@ -69,7 +69,7 @@ def queen_weights(geodata, id_column: str) -> tuple[weights.W, list[str]]:
     """Return row-standardised queen contiguity weights without islands, and the islands.
 
     Takes a GeoDataFrame and its id column. Countries that share no border or corner
-    with any other have no neighbours, so they cannot have a spatial lag; they are
+    with any other have no neighbours, so they cannot have a spatial lag. They are
     removed from these weights and returned separately, not given made-up neighbours.
     """
     with warnings.catch_warnings():

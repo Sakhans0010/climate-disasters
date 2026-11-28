@@ -1,4 +1,4 @@
-# EM-DAT data may not be redistributed; see data/README.md
+# EM-DAT data may not be redistributed. See data/README.md.
 data/raw/*
 !data/raw/.gitkeep
 data/interim/*

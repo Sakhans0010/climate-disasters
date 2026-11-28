@@ -2,7 +2,7 @@
 
 The 2025 thesis regressed yearly country-events on the global temperature anomaly and
 reported R² 0.79. This module asks whether that regression meets the assumptions its
-p-values and R² rely on. It only diagnoses; corrected models come in step 07.
+p-values and R² rely on. It only diagnoses, and corrected models come in step 07.
 
 Each test family has one function, and each returns a tidy DataFrame with one row per
 fit and test, so the report and the tests read the same numbers.
@@ -33,7 +33,7 @@ OUTCOMES = ["n_rows_total", "n_events_climate_related", "n_events_geophysical"]
 PREDICTOR = "noaa_anomaly"
 
 # 2000-2021 is the period CRED recommends for trend analyses, since it advises excluding
-# pre-2000 records; the full window is the one the 2025 thesis used.
+# pre-2000 records. The full window is the one the 2025 thesis used.
 WINDOWS = {"1901-2021": (1901, 2021), "2000-2021": (2000, 2021)}
 
 # The exact model of the 2025 thesis.
@@ -61,7 +61,7 @@ STATIONARITY_TERMS = {"levels": "ct", "first differences": "c"}
 
 # KPSS chooses its bandwidth from the data (statsmodels' "auto"). In 200 simulated
 # 121-year series it rejected a random walk 80% of the time against 48% for Schwert's
-# fixed 13 lags, with a size of 6% against 3%. It picks very wide bandwidths for two
+# fixed 13 lags, with a size of 6% against 3%. It picks wide bandwidths for two
 # differenced series here, where KPSS does not reject under either rule.
 KPSS_LAGS = "auto"
 
@@ -100,7 +100,7 @@ def fit_baselines(global_analysis: pd.DataFrame) -> dict[tuple[str, str], object
         for outcome in OUTCOMES:
             fit = sm.OLS(data[outcome].astype(float), exog).fit()
             # The window is re-indexed from 0, so the result's index holds positions rather than
-            # years; the years are stored on the result for the figures and the influence table.
+            # years. The years are stored on the result for the figures and the influence table.
             fit.years = data["year"].to_numpy()
             fits[(outcome, name)] = fit
     return fits
@@ -269,7 +269,7 @@ def _kpss(series: np.ndarray, terms: str) -> tuple[float, float, str, int]:
         warnings.simplefilter("always", InterpolationWarning)
         result = kpss(series, regression=terms, nlags=KPSS_LAGS, result_object=True)
     bound = ""
-    # Only the interpolation warning is consumed here; any other warning, such as a notice
+    # Only the interpolation warning is consumed here. Any other warning, such as a notice
     # of a statsmodels API change, is raised again so it stays visible.
     for w in caught:
         if issubclass(w.category, InterpolationWarning):
@@ -286,8 +286,8 @@ def stationarity(global_analysis: pd.DataFrame) -> pd.DataFrame:
     only, with the terms in STATIONARITY_TERMS. Returns one row per series, form and test with the
     statistic, p-value, lags and decision at ALPHA. ADF has the null of a unit root and KPSS of
     stationarity. p_bound is "<" or ">" where a KPSS p-value is the edge of statsmodels' table
-    rather than an interpolated value. A series looks stationary when ADF rejects and KPSS does not;
-    when ADF does not reject and KPSS does, it looks like it has a unit root.
+    rather than an interpolated value. A series looks stationary when ADF rejects and KPSS does not.
+    When ADF does not reject and KPSS does, it looks like it has a unit root.
     """
     data = window(global_analysis, STATIONARITY_WINDOW)
     rows = []
@@ -386,7 +386,7 @@ FAILURE_MEANING = {
 def fmt_p(p, bound: str = "") -> str:
     """Return a p-value formatted for the report.
 
-    Tiny values become "< 0.001" and others get three decimals; a missing value becomes an empty
+    Tiny values become "< 0.001" and others get three decimals. A missing value becomes an empty
     string. bound "<" or ">" marks a KPSS table edge and gives "< 0.01" or "> 0.10".
     """
     if bound == "<":
@@ -671,7 +671,7 @@ def render(parts: dict) -> str:
     reproduced_text = (
         "reproduces the 2025 estimates exactly"
         if reproduced
-        else "does not reproduce the 2025 estimates; check the inputs before reading further"
+        else "does not reproduce the 2025 estimates, so check the inputs before reading further"
     )
 
     lines = [
@@ -684,7 +684,7 @@ def render(parts: dict) -> str:
         "The 2025 thesis regressed the yearly number of country-events on the NOAA global "
         "temperature anomaly by ordinary least squares and reported R² 0.79. This report checks "
         "whether that regression meets the assumptions its p-values and R² depend on. It only "
-        "diagnoses; corrected models are the subject of step 07.",
+        "diagnoses, and corrected models are the subject of step 07.",
         "",
         "## The models",
         "",
@@ -696,8 +696,8 @@ def render(parts: dict) -> str:
         "",
         report.markdown_table(fit_table, right=["Years", "Intercept", "Slope", "R²"]),
         "",
-        "Geophysical events are a negative control: warming cannot cause earthquakes or "
-        "volcanic eruptions. Yet over 1901-2021 the anomaly accounts for "
+        "Geophysical events are a negative control, because warming cannot cause earthquakes "
+        "or volcanic eruptions. Yet over 1901-2021 the anomaly accounts for "
         f"{100 * geo['r_squared']:.0f}% of their yearly variation. A regression that finds "
         "temperature explaining events it cannot cause is picking up something both series "
         "share, most plausibly a common upward trend, and the tests below show why that is "
@@ -739,7 +739,7 @@ def render(parts: dict) -> str:
         "stationary, and the next section shows they are not. When both series have a unit "
         "root, the t-statistic of a levels regression grows with the sample size even if the "
         "series are unrelated, so the usual Newey-West correction alone does not rescue the "
-        "inference; the model itself has to change.",
+        "inference. The model itself has to change.",
         "",
         report.markdown_table(
             slope_table,
@@ -775,9 +775,9 @@ def render(parts: dict) -> str:
         "series should make ADF reject and KPSS not. Levels are tested around a linear trend "
         "and first differences around a constant, with the same terms for both tests. ADF "
         "chooses its lag length by AIC and KPSS its bandwidth from the data. Neither test is "
-        "powerful at 121 values, so a single non-rejection is weak evidence; the verdicts "
-        "rest on the two tests agreing. The tests run on 1901-2021 only: with 22 annual "
-        "values, unit-root tests have too little power to tell a trend from a random walk. "
+        "powerful at 121 values, so a single non-rejection is weak evidence, and the verdicts "
+        "rest on the two tests agreeing. The tests run on 1901-2021 only, because with 22 "
+        "annual values unit-root tests have too little power to tell a trend from a random walk. "
         "KPSS p-values are interpolated from a table that stops at 0.01 and 0.10, so values "
         "beyond it are shown as bounds.",
         "",

@@ -1,7 +1,7 @@
 """The global models report (reports/global_models_report.md) for step 07.
 
 Every number comes from the estimates table. The interpretive sentences depend on facts
-that expected_pattern checks; if a later run breaks one, the report says the
+that expected_pattern checks. If a later run breaks one, the report says the
 interpretation needs revising instead of printing text that no longer fits.
 """
 
@@ -47,7 +47,7 @@ def fmt_interval(effect: float, low: float, high: float, digits: int = 2) -> str
 
 
 def fmt_percent(row) -> str:
-    """Return a percent change with its 95% interval, such as +127% (+40% to +268%)."""
+    """Return a per cent change with its 95% interval, such as +127% (+40% to +268%)."""
     return f"{row.effect:+.0f}% ({row.ci_low:+.0f}% to {row.ci_high:+.0f}%)"
 
 
@@ -169,7 +169,7 @@ def render(parts: dict) -> str:
     Takes the dict the script computed: the estimates table, the year-anomaly
     correlations, and the out-of-sample predictions and errors. Every number in the text
     comes from parts. The interpretive paragraphs appear only while expected_pattern
-    holds; otherwise the report says the interpretation needs revising.
+    holds. Otherwise the report says the interpretation needs revising.
     """
     est = parts["estimates"]
     events = _pick(est, outcome=PRIMARY_OUTCOME)
@@ -393,8 +393,12 @@ def render(parts: dict) -> str:
                 f"for {GROUP_LABELS[group].lower()} events its AIC is only "
                 f"{linear_row.aic - chosen_row.aic:.1f} higher than the selected trend's"
             )
+    recent_joined = ", and ".join(recent_linear)
     recent_linear_text = (
-        "Over 2000-2021 the linear trend fits well: " + "; ".join(recent_linear) + "."
+        "Over 2000-2021 the linear trend fits well. "
+        + recent_joined[0].upper()
+        + recent_joined[1:]
+        + "."
     )
 
     residual_sentences = " ".join(
@@ -430,7 +434,7 @@ def render(parts: dict) -> str:
         + " the rule picks the most flexible candidate, a spline with "
         + f"{TREND_CANDIDATES[-1].removeprefix('spline_')} df, "
         "so a still more flexible trend might fit better. The candidate set has not been "
-        "widened; splines with 7 to 10 df are fitted separately below as a sensitivity check."
+        "widened. Splines with 7 to 10 df are fitted separately below as a sensitivity check."
         if not boundary.empty
         else ""
     )
@@ -523,7 +527,7 @@ def render(parts: dict) -> str:
             + (
                 ", and every interval includes 1."
                 if not excluding
-                else f"; the interval excludes 1 under {', '.join(excluding).lower()}."
+                else f", but the interval excludes 1 under {', '.join(excluding).lower()}."
             )
         )
     model_names = {
@@ -541,9 +545,11 @@ def render(parts: dict) -> str:
                 f"{best['trend'].removeprefix('spline_')} df ({best['aic_trend_only']:.1f}, "
                 f"against {at_candidate:.1f} at {last_candidate.removeprefix('spline_')} df)"
             )
+    aic_joined = "; ".join(aic_sentences)
     aic_text = (
-        "Had these splines been candidates, the rule would have chosen differently: "
-        + "; ".join(aic_sentences)
+        "Had these splines been candidates, the rule would have chosen differently. "
+        + aic_joined[:1].upper()
+        + aic_joined[1:]
         + ". They were added only to test stability, and the main specification is unchanged."
         if aic_sentences
         else "The trend-only AIC is lowest at 6 df in every case, so the rule's choice would "
@@ -578,7 +584,7 @@ def render(parts: dict) -> str:
             dropped_parts.append(
                 f"{int(row.n_dropped)} of {int(row.n + row.n_dropped)} for "
                 f"{GROUP_LABELS[group].lower()} "
-                f"events ({row.dropped_differences}; no events in "
+                f"events ({row.dropped_differences}, with no events in "
                 f"{', '.join(str(y) for y in zero_years)})"
             )
     recent_dropped = int(_pick(log_a, window="2000-2021")["n_dropped"].sum())
@@ -587,7 +593,7 @@ def render(parts: dict) -> str:
         "dropped: "
         + " and ".join(dropped_parts)
         + (
-            ", all over 1901-2021; every year of 2000-2021 has recorded events."
+            ", all over 1901-2021. Every year of 2000-2021 has recorded events."
             if recent_dropped == 0
             else "."
         )
@@ -625,7 +631,7 @@ def render(parts: dict) -> str:
         "the interval excludes 0 in every case."
         if all(agreements)
         else "The log(count + 1) check does not agree with the main version in every case, "
-        "so the treatment of zero years matters; see the table."
+        "so the treatment of zero years matters. The table shows where."
     )
     climate_log_recent = _one(log_a, group="climate_related", window="2000-2021")
     geo_log_recent = _one(log_a, group="geophysical", window="2000-2021")
@@ -644,9 +650,9 @@ def render(parts: dict) -> str:
 
     if pattern_holds:
         relative_text = [
-            "On this scale the full-record association disappears: over 1901-2021 neither "
+            "On this scale the full-record association disappears. Over 1901-2021 neither "
             "group's interval excludes 0. The early decades, with a handful of events a year, "
-            "give very noisy log changes, and the residuals stay autocorrelated (Ljung-Box p "
+            "give noisy log changes, and the residuals stay autocorrelated (Ljung-Box p "
             f"{diagnostics.fmt_p(climate_log_full.ljung_box_p_lag10)} at lag 10 for "
             "climate-related events). The events-per-°C association over 1901-2021 therefore "
             "rests on the large absolute changes of recent decades rather than on a relative "
@@ -658,33 +664,34 @@ def render(parts: dict) -> str:
             f"{fmt_percent(stacked_log_recent)}. Unlike the stacked count model under its "
             "selected trend, this test separates the groups, and three cautions apply. Part of "
             "the difference comes from a geophysical estimate below 0, which cannot be a real "
-            "effect of temperature; with country-event rows that estimate is "
+            "effect of temperature. With country-event rows that estimate is "
             f"{fmt_percent(rows_geo_log)}, an interval entirely below 0. The window is 22 "
             "years. And an association between year-to-year changes says nothing about "
             "whether warming drives the long-run rise in recorded events.",
         ]
         rows_text = (
-            "The pattern is close to that for distinct events, with three differences worth "
-            "noting, and a fourth on the relative scale. For geophysical rows over 2000-2021 "
+            "The pattern is close to that for distinct events, with three differences, and a "
+            "fourth on the relative scale. For geophysical rows over 2000-2021 "
             "the negative binomial does not "
             "converge under any trend, again because the counts are no more dispersed than a "
             "Poisson count, and the first-difference estimate is negative with an interval "
-            "below 0: a negative-control failure in the opposite direction, and a reminder of "
-            "how little 22 years can settle. And the ARIMA-error estimates for climate-related "
-            "rows have intervals that include 0 in both windows. On the relative scale the "
-            "geophysical decline over 2000-2021 has an interval below 0, as noted above."
+            "below 0. That is a negative-control failure in the opposite direction, and a "
+            "reminder of how little 22 years can settle. And the ARIMA-error estimates for "
+            "climate-related rows have intervals that include 0 in both windows. On the relative "
+            "scale the geophysical decline over 2000-2021 has an interval below 0, as noted above."
         )
         rq1 = [
             "Read across the table, the answer to RQ1 at the global level depends on the window. "
             f"Over 1901-2021 year and anomaly are correlated at {r_full:.3f}, so a straight "
             f"line in time already accounts for {100 * r_full**2:.0f}% of the anomaly's "
             "variance, and a trend flexible enough to follow the history of recording leaves "
-            "the anomaly very little of its own to explain. The two rigid trends, which AIC "
+            "the anomaly little of its own to explain. The two rigid trends, which AIC "
             "rejects, put the climate-related rate ratio below 1, an implausible fall in events "
             "with warming that comes from the trend's misfit. Every spline trend gives an "
             "interval that includes 1. Over the full record, then, these data do not separate "
             "an effect of temperature on recorded climate-related events from the growth of "
-            "recording: the honest result is no detectable effect, not evidence of no effect.",
+            "recording. The result is no detectable effect, which is not evidence of no "
+            "effect.",
             "",
             "Over 2000-2021 the climate-related rate ratio is above 1 under every trend, with "
             "every interval excluding 1, so climate-related events were recorded more often in "
@@ -703,7 +710,7 @@ def render(parts: dict) -> str:
             "over 1901-2021 and "
             f"{ci(geo_main_recent)} "
             "over 2000-2021, which is what a method that separates temperature from recording "
-            "should give. It does not hold under every trend: the sensitivity table shows "
+            "should give. It does not hold under every trend. The sensitivity table shows "
             "trends under which temperature appears to change the number of earthquakes and "
             "eruptions recorded, which cannot be a real effect and shows how far an apparent "
             "anomaly effect can come from the choice of trend alone.",
@@ -720,7 +727,7 @@ def render(parts: dict) -> str:
         ]
         change_text = (
             "Both models of year-to-year change find that climate-related counts rise in years "
-            "when the anomaly rises, in both windows: first differences give "
+            "when the anomaly rises, in both windows. First differences give "
             f"{ci(fd_climate_full, 1)} "
             "events per °C over 1901-2021 and "
             f"{ci(fd_climate_recent, 1)} "
@@ -729,7 +736,7 @@ def render(parts: dict) -> str:
             "and "
             f"{ci(arima_climate_recent, 1)}. "
             "Geophysical counts show no such association. Differencing removes the shared "
-            "trend, so this is evidence about year-to-year variation: warmer years than the one "
+            "trend, so this is evidence about year-to-year variation. Years warmer than the one "
             "before have more recorded climate-related events. It is not evidence that the "
             "long-run rise in recorded events is caused by warming, and it cannot say whether "
             "temperature itself or conditions that come with warm years, such as El Niño, are "
@@ -754,13 +761,13 @@ def render(parts: dict) -> str:
         "`data/processed/global_model_estimates.csv`.",
         "",
         "Step 06 showed that the 2025 regression of disaster counts on temperature cannot be "
-        "trusted: both series trend, its errors are autocorrelated, and it fits a straight "
+        "trusted. Both series trend, its errors are autocorrelated, and it fits a straight "
         "line to a count. This step fits models that address each of those problems and uses "
         "them to answer RQ1 (is warming associated with recorded climate-related disasters "
         "once the growth of reporting is allowed for?) and RQ2 (does the same method find no "
         "association for geophysical disasters, which temperature cannot cause?). Every model "
         "is fitted to climate-related and geophysical events separately and over two windows, "
-        "1901-2021 and 2000-2021. The outcome is the number of distinct events per year; "
+        "1901-2021 and 2000-2021. The outcome is the number of distinct events per year, and "
         "country-event rows are a sensitivity check at the end.",
         "",
         "## The main model",
@@ -771,7 +778,7 @@ def render(parts: dict) -> str:
         "errors. The trend is chosen separately for each group and window by AIC among "
         "trend-only models: linear, quadratic, and natural cubic splines with 3 to 6 degrees "
         "of freedom. The anomaly never enters those fits, so the choice of trend cannot favour "
-        "any particular anomaly effect; the anomaly is then added to the chosen trend.",
+        "any particular anomaly effect. The anomaly is then added to the chosen trend.",
         "",
         "This rule was adopted after exploratory fits, not before. The trend specified in "
         "advance was a straight line on the log scale. Exploratory fits showed that it cannot "
@@ -833,7 +840,7 @@ def render(parts: dict) -> str:
         "## Sensitivity to the trend",
         "",
         "Every candidate trend, with the anomaly added. The trend-only AIC is the one the "
-        "selection rule uses; an asterisk marks a fit whose optimiser did not converge"
+        "selection rule uses, and an asterisk marks a fit whose optimiser did not converge"
         f"{sensitivity_intro_failed}.",
         "",
         report.markdown_table(sensitivity_table, right=["AIC, trend only", "p"]),
@@ -845,7 +852,7 @@ def render(parts: dict) -> str:
         "## Negative control",
         "",
         "Temperature cannot change how many earthquakes and eruptions happen, so an apparent "
-        "effect of the anomaly on geophysical counts is evidence about the method: it shows "
+        "effect of the anomaly on geophysical counts is evidence about the method. It shows "
         "that a specification is picking up reporting growth or trend misfit rather than "
         "temperature.",
         "",
@@ -865,8 +872,8 @@ def render(parts: dict) -> str:
         "",
         "Added after the anomaly-blind rule picked its largest candidate, a spline with 6 df, "
         "for both groups over 1901-2021. These splines with 7 to 10 df are a sensitivity "
-        "check only: they are not candidates for the rule and do not change the main "
-        "specification. The 6 df rows repeat the largest candidate for comparison; an "
+        "check only. They are not candidates for the rule and do not change the main "
+        "specification. The 6 df rows repeat the largest candidate for comparison, and an "
         "asterisk marks a fit whose optimiser did not converge.",
         "",
         report.markdown_table(extended_table, right=["AIC, trend only", "p"]),
@@ -898,11 +905,11 @@ def render(parts: dict) -> str:
         "Events per °C cannot be compared between the groups, because over 2000-2021 "
         f"climate-related events outnumber geophysical ones about {size_ratio:.0f} to 1. The "
         "models below regress the yearly change in log count on the change in anomaly, with "
-        "Newey-West errors, and report the slope as percent change per °C. A constant absorbs "
+        "Newey-West errors, and report the slope as per cent change per °C. A constant absorbs "
         f"the average yearly growth in recording. {dropped_text} As a check, the same models "
         "with log(count + 1), which keep every year, are shown alongside. The stacked version "
         "regresses both groups' log changes on group, change in anomaly and their interaction, "
-        "with Driscoll-Kraay errors; the interaction, as a percent, is how much larger the "
+        "with Driscoll-Kraay errors. Its interaction, in per cent, is how much larger the "
         "climate-related response per °C is than the geophysical one, and is the "
         "negative-control test for year-to-year variation. The events-per-°C estimates above "
         "are unchanged.",
@@ -916,9 +923,9 @@ def render(parts: dict) -> str:
         "## Out-of-sample check",
         "",
         "Four models are fitted on 1901-2000 and used to predict 2001-2021 from the observed "
-        "anomaly, so this tests the models rather than forecasting: the 2025 linear "
-        "regression of count on anomaly, a negative binomial with a linear trend only, the "
-        "same with the anomaly added, and a naive model that repeats the 2000 value. Nothing "
+        "anomaly, so this tests the models rather than forecasting. The four are the 2025 "
+        "linear regression of count on anomaly, a negative binomial with a linear trend only, "
+        "the same with the anomaly added, and a naive model that repeats the 2000 value. Nothing "
         "from 2001-2021 enters any fit.",
         "",
         report.markdown_table(error_table, right=["MAE", "RMSE"]),
@@ -927,14 +934,14 @@ def render(parts: dict) -> str:
         "error. "
         + ("That is not support for the 2025 inference. " if best_climate == "linear_2025" else "")
         + "The exercise tests "
-        "extrapolation, and recorded climate-related events stopped rising around 2000: "
-        f"observed counts in 2001-2021 range from {observed_recent.min():.0f} to "
+        "extrapolation, and recorded climate-related events stopped rising around 2000. "
+        f"Observed counts in 2001-2021 range from {observed_recent.min():.0f} to "
         f"{observed_recent.max():.0f}, while the trend learned on 1901-2000 predicts "
         f"{trend_only_2021.predicted:.0f} for 2021. No trend learned on 1901-2000 anticipates "
         "that plateau in recording. "
         + (
             "The 2025 model's straight line in the anomaly happens to stay near the plateau "
-            "because the anomaly rose only modestly after 2000; it is good at this "
+            "because the anomaly rose only modestly after 2000. It is good at this "
             "extrapolation for that reason, not because temperature drives the counts. "
             if best_climate == "linear_2025"
             else ""
@@ -948,7 +955,7 @@ def render(parts: dict) -> str:
         "*Figure 5.1.* Estimated effect of the NOAA anomaly with 95% intervals, by model, "
         "group and window. (a) Rate ratios per °C from the negative binomial with the "
         "pre-specified linear trend and with the selected trend, and the negative-control "
-        "ratio of rate ratios, on a log scale. (b) Percent change in events per °C from "
+        "ratio of rate ratios, on a log scale. (b) Per cent change in events per °C from "
         "first differences of log counts, with years without recorded events dropped, and "
         "the year-to-year negative-control test (how much larger the climate-related "
         "response is than the geophysical one), also on a log scale. The events-per-°C "

@@ -116,7 +116,7 @@ def test_nb_models_label_prespecified_main_and_sensitivity_rows():
 def test_first_differences_find_no_effect_when_there_is_none():
     rng = np.random.default_rng(3)
     data = synthetic_global()
-    # Two independent random walks: both trend, neither causes the other, which is the
+    # Two independent random walks. Both trend and neither causes the other, which is the
     # spurious-regression setting the differenced model is meant to handle.
     data["noaa_anomaly"] = np.cumsum(rng.normal(0, 0.1, len(YEARS)))
     data["n_events_climate_related"] = 200 + np.cumsum(rng.normal(2, 10, len(YEARS)))
@@ -150,7 +150,7 @@ def _arima_draw(seed):
 
 
 def test_arima_order_selection_across_draws():
-    # AIC picks the true order most often but not always; in 20 trial draws it chose
+    # AIC picks the true order most often but not always. In 20 trial draws it chose
     # (1, 1, 0) 12 times and always kept the AR term. So the test checks rates over
     # ten seeded draws rather than the order chosen in one.
     chosen, covered = [], 0

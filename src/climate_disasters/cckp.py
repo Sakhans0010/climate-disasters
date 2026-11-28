@@ -76,7 +76,7 @@ def find_problems(raw: pd.DataFrame) -> list[str]:
         examples = raw.loc[bad_label, "label"].unique()[:5].tolist()
         problems.append(f"{bad_label.sum()} labels not of the form YYYY-07, e.g. {examples}")
 
-    # JSON null is a missing value and stays missing; anything else must be a number.
+    # JSON null is a missing value and stays missing. Anything else must be a number.
     numeric = raw["value"].map(
         lambda v: v is None or (isinstance(v, int | float) and not isinstance(v, bool))
     )

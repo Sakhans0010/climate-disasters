@@ -149,7 +149,7 @@ def country_year_analysis(
     countries are filled with zero, which is what EM-DAT records for them. in_emdat is true for
     codes with at least one event in the panel years and is information only. has_temperature and
     has_population are set per country-year. in_analysis_sample needs both covariates and the code
-    not listed in sample_exclusions.csv; exclusion_reason says why a row is outside the sample.
+    not listed in sample_exclusions.csv. exclusion_reason says why a row is outside the sample.
     """
     units = panel_units(modern, tas, pop)
     index = pd.MultiIndex.from_product(

@@ -84,9 +84,9 @@ def log_changes(data: pd.DataFrame, column: str, method: str) -> pd.DataFrame:
     """Return the yearly change in log count and in anomaly, one row per year after the first.
 
     With method "drop_zero" a year with no recorded event has no log count, so the two
-    differences that touch it are dropped and listed in the column dropped; nothing is
+    differences that touch it are dropped and listed in the column dropped. Nothing is
     imputed. With "log1p" the log of count + 1 is used instead, which keeps every year
-    but makes the slope only approximately a percent change where counts are small.
+    but makes the slope only approximately a per cent change where counts are small.
     """
     counts = data[column].astype(float)
     if method == "drop_zero":
@@ -115,7 +115,7 @@ def log_first_differences(
 ) -> pd.DataFrame:
     """Fit OLS of the yearly change in log count on the change in anomaly, Newey-West errors.
 
-    On the log scale the slope is a relative change, reported as percent change per °C,
+    On the log scale the slope is a relative change, reported as per cent change per °C,
     so the two groups can be compared even though climate-related counts are about ten
     times larger. The constant absorbs the average yearly growth in recording. Dropped
     differences (method "drop_zero") leave short gaps in the early years, which the
@@ -157,7 +157,7 @@ def stacked_log_first_differences(
 
     Stacks both groups' changes in log count and regresses them on group, change in
     anomaly and group x change in anomaly. The interaction, reported as
-    100 (exp(coefficient) - 1), is the percent by which the climate-related response per
+    100 (exp(coefficient) - 1), is the percentage by which the climate-related response per
     °C exceeds the geophysical one: 0 if temperature relates to both alike. Errors are
     HAC on the sums over each year, as in fit_stacked. Returns one row per window.
     """

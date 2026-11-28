@@ -64,7 +64,7 @@ def trend_basis(years: pd.Series, trend: str) -> pd.DataFrame:
 
     Linear and quadratic trends are in decades from TREND_REFERENCE_YEAR. Splines are
     natural cubic regression splines (patsy's cr) with knots at quantiles of the years
-    passed in, centred so they do not duplicate the model's intercept; spline_k has k
+    passed in, centred so they do not duplicate the model's intercept. spline_k has k
     columns. The basis depends only on the years, never on the anomaly or the outcome.
     """
     decades = (years - TREND_REFERENCE_YEAR) / 10

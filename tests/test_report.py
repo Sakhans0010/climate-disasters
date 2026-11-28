@@ -14,7 +14,7 @@ from climate_disasters import emdat, groups, paths, plotting, report
 
 
 def fake_events() -> pd.DataFrame:
-    """Four events in five rows; the flood covers two countries, one without a death figure."""
+    """Four events in five rows. The flood covers two countries, one without a death figure."""
     df = pd.DataFrame(
         {
             "event_id": ["2005-0001", "2005-0001", "2005-0002", "1950-0003", "2013-0004"],

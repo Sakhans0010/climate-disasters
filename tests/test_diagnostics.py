@@ -159,7 +159,7 @@ def _levels_verdict(series) -> str:
 
 
 def test_random_walk_fails_and_white_noise_passes_stationarity():
-    # Unit-root tests are not exact at 121 values: ADF over-rejects a little and KPSS
+    # Unit-root tests are not exact at 121 values. ADF over-rejects a little and KPSS
     # misses some random walks. So the test checks rates over 40 draws, not one draw.
     draws = 40
     walks = [

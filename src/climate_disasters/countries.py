@@ -28,7 +28,7 @@ STABLE_GROUPS = {"G_SUN", "G_YUG", "G_CSK", "G_ANT"}
 UNLISTED_UNIT_TYPE = "country"
 
 # The modern-border panel starts in 1993. A row under one of these codes from 1992
-# onwards could not be placed on modern borders. ANT is left out on purpose: the
+# onwards could not be placed on modern borders. ANT is left out on purpose. The
 # Netherlands Antilles existed until 2010, so its 1995 row is not an error.
 DISSOLVED_CODES = ["SUN", "YUG", "CSK"]
 FIRST_YEAR_WITHOUT_DISSOLVED = 1992

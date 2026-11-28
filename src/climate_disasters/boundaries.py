@@ -8,7 +8,7 @@ Natural Earth codes translated to ISO (ADM0_ALIASES).
 Ten CCKP units have no polygon of their own because Natural Earth draws them inside a
 parent: French Guiana and four other overseas departments inside France, Svalbard and
 Jan Mayen inside Norway, and so on. data/reference/ne_split_parts.csv lists a box for
-each; parts of the parent whose centroid falls in a box become that unit's polygon and
+each. Parts of the parent whose centroid falls in a box become that unit's polygon and
 the parent keeps the rest, so French Guiana is not drawn with mainland France's value.
 
 Areas are measured in the Equal Earth projection, which preserves area. Centroids are
@@ -77,7 +77,7 @@ def read_countries(path: Path) -> gpd.GeoDataFrame:
 
 
 def read_split_parts(path: Path) -> pd.DataFrame:
-    """Read data/reference/ne_split_parts.csv, one row per box; a unit may have several."""
+    """Read data/reference/ne_split_parts.csv, one row per box. A unit may have several."""
     table = pd.read_csv(path)
     missing = sorted(set(SPLIT_COLUMNS) - set(table.columns))
     if missing:
@@ -129,7 +129,7 @@ def assign_parts(countries: gpd.GeoDataFrame, split: pd.DataFrame) -> pd.DataFra
 def find_split_problems(assignment: pd.DataFrame, split: pd.DataFrame) -> list[str]:
     """Check a part assignment: every unit gets a part, none is assigned twice, mainlands stay.
 
-    A parent's mainland is its largest part; it must stay with the parent unless every
+    A parent's mainland is its largest part. It must stay with the parent unless every
     part of the parent is split out, as for Indian Ocean Territories.
     """
     problems = []

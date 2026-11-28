@@ -2,7 +2,7 @@
 
 Every number in the text comes from the results the script passes in. The interpretive
 sentences were written after the results were seen, so each depends on a fact that
-expected_pattern checks; if a later run breaks one, the report says the interpretation
+expected_pattern checks. If a later run breaks one, the report says the interpretation
 needs revising instead of printing text that no longer fits.
 """
 
@@ -209,7 +209,7 @@ def render(parts: dict) -> str:
         return cluster.lower() if cluster == spatial.NOT_SIGNIFICANT else cluster
 
     neighbourhood = [c for c, cause in OUTLIER_CAUSES.items() if cause == "Unusual neighbourhood"]
-    neighbourhood_notes = "; ".join(
+    neighbourhood_notes = ". ".join(
         f"{label(c)} is {NEIGHBOURHOOD_NOTES[c]}" for c in neighbourhood
     )
     residual = parts["latitude_residual"]
@@ -221,7 +221,7 @@ def render(parts: dict) -> str:
     venezuela = without.set_index("iso").loc["VEN"]
     elsewhere = without[without["changed"] & ~without["iso"].isin([*warming.CARIBBEAN, "VEN"])]
     elsewhere_text = "".join(
-        f"; elsewhere {label(r.iso)} moves from {mid(r.cluster_before)} to {mid(r.cluster_after)} "
+        f". Elsewhere {label(r.iso)} moves from {mid(r.cluster_before)} to {mid(r.cluster_after)} "
         f"(p {r.p_before:.4f} to {r.p_after:.4f})"
         for r in elsewhere.itertuples()
     )
@@ -283,14 +283,14 @@ def render(parts: dict) -> str:
     residual_text = (
         "A linear regression of warming on absolute latitude gives "
         f"{10 * residual['slope_per_degree']:+.2f} °C per 10° of latitude "
-        f"(R² {residual['r_squared']:.3f}); a quadratic in absolute latitude, which lets the "
+        f"(R² {residual['r_squared']:.3f}), and a quadratic in absolute latitude, which lets the "
         f"gradient curve, gives R² {quadratic['r_squared']:.3f}. Moran's I of the residuals, "
         f"with the main weights and {spatial.RESIDUAL_PERMUTATIONS:,} permutations, is "
         f"{residual['moran_i']:.3f} (p {p_text(residual['p_sim'])}) for the straight line "
         f"and {quadratic['moran_i']:.3f} (p {p_text(quadratic['p_sim'])}) for the quadratic, "
         f"against {main['moran_i']:.3f} for warming itself"
         + (
-            ". Clustering remains under both: neighbouring countries share warming beyond what "
+            ". Clustering remains under both, so neighbouring countries share warming beyond what "
             "either a straight or a curved latitude gradient predicts."
             if quadratic["p_sim"] < spatial.ALPHA
             else ". Once a curved latitude gradient is accounted for, no clustering is detectable."
@@ -299,30 +299,30 @@ def render(parts: dict) -> str:
 
     if holds:
         moran_text = (
-            "Warming is strongly clustered in space: countries tend to have warmed by similar "
+            "Warming is strongly clustered in space. Countries tend to have warmed by similar "
             "amounts to their neighbours. The result holds under every check: other numbers of "
             "neighbours, contiguity instead of distance, without the small units and on the "
             f"step 04 sample alone.{floor_text}"
         )
         lisa_text = (
-            "All significant countries are in clusters of like with like; there are no "
+            "All significant countries are in clusters of like with like, and there are no "
             "High-Low or Low-High outliers. The High-High clusters cover Europe, Russia and "
-            "Central Asia, parts of the Middle East and several Caribbean islands; the Low-Low "
+            "Central Asia, parts of the Middle East and several Caribbean islands. The Low-Low "
             "clusters cover much of South America, central Africa, maritime South-East Asia, "
             "Australia and the Pacific islands."
         )
         latitude_text = (
-            "Arctic amplification explains part of the clustering: warming rises with distance "
-            "from the equator, and countries at similar latitudes are neighbours."
+            "Arctic amplification explains part of the clustering, because warming rises with "
+            "distance from the equator and countries at similar latitudes are neighbours."
         )
         outlier_text = (
             f"The {len(outliers)} flagged units fall into three groups by likely cause. "
-            "Svalbard and Jan Mayen (SJM) is a real local extreme: Svalbard lies at the edge of "
+            "Svalbard and Jan Mayen (SJM) is a real local extreme. Svalbard lies at the edge of "
             "the Barents Sea, where the retreat of sea ice has made warming among the fastest "
-            "measured anywhere, a well-documented case of Arctic amplification, and none of its "
+            "measured anywhere, a standard example of Arctic amplification, and none of its "
             "five nearest neighbours shares that setting. The Dominican Republic (DOM) is a "
             "probable station-coverage artefact, for the reasons given above. The other "
-            f"{len(neighbourhood)} are unusual neighbourhoods to look at, not errors: "
+            f"{len(neighbourhood)} are explained by unusual neighbourhoods. "
             f"{neighbourhood_notes}."
         )
         small_text = (
@@ -362,9 +362,9 @@ def render(parts: dict) -> str:
         "the CCKP data used in step 04 on the modern country key. The sensitivity check is the "
         "linear trend over 1901-2021 in °C per decade, with a Newey-West interval.",
         "",
-        f"Of the {parts['n_cckp']} CCKP units, {n} have all 30 years in both normals; "
+        f"Of the {parts['n_cckp']} CCKP units, {n} have all 30 years in both normals. "
         f"{named(parts['dropped'])} have no values and are dropped. Warming ranges from "
-        f"{fmt_c(w.min())} to {fmt_c(w.max())}, with a median of {fmt_c(w.median())}; "
+        f"{fmt_c(w.min())} to {fmt_c(w.max())}, with a median of {fmt_c(w.median())}. In all, "
         f"{above_one} units warmed by more than 1 °C, and {len(negative)} have a value below "
         f"0: {named(negative)}. The trend's interval lies above 0 for {trend_positive} of "
         f"{n} units. The two measures agree closely (Pearson {agreement['pearson']:.3f}, "
@@ -397,10 +397,11 @@ def render(parts: dict) -> str:
             gap_table, right=["Dominican Republic minus Haiti (°C)", "Year-to-year spread (sd, °C)"]
         ),
         "",
-        f"The same check for every country: a unit is flagged when its warming lies more than "
+        "The same check is applied to every country. A unit is flagged when its warming lies "
+        "more than "
         f"{warming.OUTLIER_MARGIN} °C above the highest, or below the lowest, of its "
         f"{spatial.MAIN_K} nearest neighbours by great-circle distance, a rule fixed before "
-        f"its results were seen. {len(outliers)} units are flagged. The list is a guide to "
+        f"its results were seen. This flags {len(outliers)} units. The list is a guide to "
         "where the data deserve a closer look, not a list of errors.",
         "",
         report.markdown_table(outlier_table, right=["Warming (°C)", "Outside by (°C)"]),
@@ -411,7 +412,7 @@ def render(parts: dict) -> str:
         "",
         "Boundaries are Natural Earth 1:10m Admin 0 Countries, version 5.1.1, in the Equal "
         "Earth projection, which preserves area. They are matched on ADM0_A3, which is "
-        "complete and unique; ISO_A3 is missing for France, Norway and others, and ISO_A3_EH "
+        "complete and unique. ISO_A3 is missing for France, Norway and others, and ISO_A3_EH "
         "repeats codes across rows. Five Natural Earth codes are translated to ISO: "
         + ", ".join(f"{k} to {v}" for k, v in boundaries.ADM0_ALIASES.items())
         + ". Ten units that Natural Earth draws inside a parent are split out by the boxes in "
@@ -421,7 +422,7 @@ def render(parts: dict) -> str:
         report.markdown_table(split_table),
         "",
         f"After the split, units with a value but no polygon: {without_polygon}. "
-        f"{len(no_data)} polygons have no value and are drawn as no data: "
+        f"There are {len(no_data)} polygons with no value, drawn as no data: "
         + "; ".join(no_data)
         + ". Antarctica has no value either and is left off the maps.",
         "",
@@ -430,7 +431,7 @@ def render(parts: dict) -> str:
         "*Figure 5.3.* Warming by country: mean temperature over 1992-2021 minus 1901-1930 "
         f"(CRU TS via CCKP), in {plotting.WARMING_STEP:g} °C bands of equal width on "
         "both sides of 0. Hatched grey marks areas without a value. Antarctica is not shown. "
-        "Very small countries are too small to see at this scale.",
+        "The smallest countries are too small to see at this scale.",
         "",
         "## Spatial clustering",
         "",
@@ -438,7 +439,7 @@ def render(parts: dict) -> str:
         f"main weights link each country to its {spatial.MAIN_K} nearest neighbours by "
         "great-circle distance between centroids (each country's largest polygon), "
         "row-standardised. Inference is by 999 random permutations with a fixed seed. Queen "
-        "contiguity links countries that share a border or corner; units with no land "
+        "contiguity links countries that share a border or corner. Units with no land "
         f"neighbour, {len(islands)} of them including {island_examples}, are left out of "
         "that check rather than given made-up neighbours.",
         "",
@@ -456,17 +457,17 @@ def render(parts: dict) -> str:
         "Local Moran's I (LISA) tests each country against its neighbours, with the main "
         "weights. Each significant country is High-High (high warming among high-warming "
         "neighbours), Low-Low, High-Low or Low-High. The p-values are two-sided and come from "
-        f"{spatial.LISA_PERMUTATIONS:,} conditional permutations: with only 999, no p-value "
-        "could fall below 0.001, while a false discovery rate correction across all countries "
-        f"needs p-values below 0.05 / {len(lisa)}, so nothing could ever pass it.",
+        f"{spatial.LISA_PERMUTATIONS:,} conditional permutations, because with only 999 no "
+        "p-value could fall below 0.001, while a false discovery rate correction across all "
+        f"countries needs p-values below 0.05 / {len(lisa)}, so nothing could ever pass it.",
         "",
         "At p < 0.05: " + "; ".join(cluster_lines) + ".",
         "",
         f"These are {len(lisa)} tests at once, so about {expected_by_chance:.0f} countries "
-        "would be significant by chance even with no local clustering; the tests also overlap, "
+        "would be significant by chance even with no local clustering. The tests also overlap, "
         "because neighbouring countries share neighbours. "
-        f"{len(significant)} are significant at p < 0.05. After a Benjamini-Hochberg false "
-        f"discovery rate correction, {len(fdr)} remain"
+        f"Of the {len(lisa)}, {len(significant)} are significant at p < 0.05. After a "
+        f"Benjamini-Hochberg false discovery rate correction, {len(fdr)} remain"
         + (
             f" ({int(fdr_by.get('High-High', 0))} High-High, "
             f"{int(fdr_by.get('Low-Low', 0))} Low-Low): {named(fdr['iso'])}."
@@ -485,9 +486,9 @@ def render(parts: dict) -> str:
         "great-circle distance), with the number of countries in each class. Colours show "
         "p < 0.05 before any correction for multiple testing, so some coloured countries are "
         f"expected by chance. Thick black outlines mark the {len(fdr)} that remain significant "
-        "after a Benjamini-Hochberg false discovery rate correction; several of them are too "
-        "small to see at this scale. Hatched grey marks areas without a value. Antarctica is "
-        "not shown.",
+        "after a Benjamini-Hochberg false discovery rate correction, though several of them "
+        "are too small to see at this scale. Hatched grey marks areas without a value. "
+        "Antarctica is not shown.",
         "",
         "## Warming and latitude",
         "",

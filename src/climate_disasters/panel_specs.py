@@ -47,7 +47,7 @@ SPECS = [
 REPORTED_TERMS = ["tas", "tas_lag1"]
 
 # Geophysical is the reference group, so the interaction is the climate-related
-# coefficient minus the geophysical one: a ratio above 1 means hotter years go with more
+# coefficient minus the geophysical one. A ratio above 1 means hotter years go with more
 # climate-related events relative to geophysical ones, as in step 07's negative control.
 STACKED_TERM = "tas_x_climate_related"
 STACKED_ORDER = ["geophysical", "climate_related"]

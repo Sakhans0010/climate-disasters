@@ -3,7 +3,7 @@
 Every number comes from the results the script passes in. The main model is described
 before any result, as it was fixed before any was seen. The interpretive sentences were
 written after the results were seen, so each depends on a fact that expected_pattern
-checks; if a later run breaks one, the report says the interpretation needs revising.
+checks. If a later run breaks one, the report says the interpretation needs revising.
 """
 
 from __future__ import annotations
@@ -140,7 +140,7 @@ def render(parts: dict) -> str:
         f"precipitation, in {len(frozen['pr']['repeats'])} units. Both are stored to 0.01. "
         "Temperature changes by a median of "
         f"{frozen['tas']['typical_change']:.2f} °C from one year to the next, so a single "
-        "repeated temperature can be chance; precipitation changes by a median of "
+        "repeated temperature can be chance. Precipitation changes by a median of "
         f"{frozen['pr']['typical_change']:.0f} mm, so a repeat there is almost certainly fill. "
         f"Runs of at least {panel_data.LONG_RUN} identical years, which chance cannot "
         f"explain, occur in temperature for {runs_text(long_runs['tas'])}; and in "
@@ -190,14 +190,14 @@ def render(parts: dict) -> str:
         )
         check_text = (
             "No check gives a climate-related rate ratio above 1. Holding precipitation fixed "
-            "moves the estimate towards 1 and its interval then includes 1: within countries, "
+            "moves the estimate towards 1 and its interval then includes 1. Within countries, "
             f"hotter years tend to be drier (correlation {parts['tas_pr_correlation']:.2f} "
             "after country and year means are removed), so part of the negative association "
             "runs through dry years."
         )
         type_text = (
             "Floods carry the negative association and storms show none. That fits the "
-            "precipitation check: a hotter year is often a drier one, with fewer floods. "
+            "precipitation check, since a hotter year is often a drier one, with fewer floods. "
             "This split was chosen after the main model was fixed and has no negative control "
             "of its own, so it describes where the association sits rather than testing it."
         )
@@ -224,7 +224,7 @@ def render(parts: dict) -> str:
         "in °C and the log of its population, with country and year fixed effects (Poisson "
         "pseudo-maximum likelihood, PPML). Country effects remove every difference between "
         "countries that does not change over time, including how thoroughly each country's "
-        "disasters are reported on average; year effects remove anything that moves all "
+        "disasters are reported on average. Year effects remove anything that moves all "
         "countries together in a year, including the global growth in reporting. Errors are "
         "clustered by country, with the small-sample factor G/(G-1) for the number of "
         "clusters only. Poisson is used rather than negative binomial because the "
@@ -245,8 +245,8 @@ def render(parts: dict) -> str:
         "",
         f"A unit whose count is 0 in every year has no variation within the country, so its "
         f"country effect has no finite estimate and it carries no information about "
-        f"temperature. The fixed-effects Poisson estimator therefore drops it; this comes from "
-        f"the estimator, not from a sample choice. The climate-related model drops "
+        f"temperature. The fixed-effects Poisson estimator therefore drops it, so the drop "
+        f"is a property of the estimator and not a sample choice. The climate-related model drops "
         f"{len(climate_drops)} units: {named(sorted(climate_drops))}"
         + (
             f". Of these, {len(never_recorded)} have no EM-DAT event of any kind and were "
@@ -256,7 +256,7 @@ def render(parts: dict) -> str:
         )
         + f". The geophysical model drops {len(geo_drops)} units, more than half, because "
         f"most countries recorded no earthquake, volcanic eruption or dry mass movement in "
-        f"{first}-{last}; it rests on {fits[('main', 'n_geophysical')].n_units} units. The "
+        f"{first}-{last}, so it rests on {fits[('main', 'n_geophysical')].n_units} units. The "
         "dropped units of every model are listed in the estimates file.",
         "",
         "## Frozen climate values",
@@ -270,7 +270,7 @@ def render(parts: dict) -> str:
         f"{diagnostics.fmt_p(main_c['p'])}. Per within-country standard deviation of "
         f"{sd:.2f} °C the rate ratio is {ratio_per_sd(main_c)}. " + main_text,
         "",
-        "The estimate was checked by a second calculation: the conditional likelihood, which "
+        "The estimate was checked by a second calculation. The conditional likelihood, which "
         "removes the country effects by conditioning on each country's total, gives the same "
         f"temperature coefficient to within {abs(parts['conditional_difference']):.0e}.",
         "",
@@ -289,14 +289,14 @@ def render(parts: dict) -> str:
         "",
         "Each check changes one thing about the main model. Driscoll-Kraay errors allow "
         "errors to be correlated across countries within a year, which step 08's spatial "
-        f"clustering of warming makes plausible; they give {ratio(dk_c)} for climate-related "
+        f"clustering of warming makes plausible. They give {ratio(dk_c)} for climate-related "
         "events. Log annual precipitation is CRU TS from the same CCKP source as the "
-        f"temperature; with it the climate-related rate ratio is {ratio(precipitation)}. With "
+        f"temperature, and with it the climate-related rate ratio is {ratio(precipitation)}. With "
         f"last year's temperature alongside this year's, the current-year ratio is "
         f"{ratio(lag_current)} and the lagged one {ratio(lag)}. Country-specific linear "
         f"trends give {ratio(trends)}"
         + (
-            f"; they also drop {named(trend_extra)}, whose only events fall at one end of the "
+            f". They also drop {named(trend_extra)}, whose only events fall at one end of the "
             "period, which a trend can fit exactly"
             if trend_extra
             else ""
@@ -321,7 +321,7 @@ def render(parts: dict) -> str:
         "*Figure 5.5.* Rate ratio of recorded disasters per 1 °C of a country's temperature, "
         f"within countries, {first}-{last}, with 95% intervals, for the main Poisson model with "
         "country and year fixed effects and each check (log scale). Climate-related events "
-        "are blue and geophysical vermillion; floods and storms are climate-related types and "
+        "are blue and geophysical vermilion. Floods and storms are climate-related types and "
         "exploratory. Black is the negative control, the ratio of the climate-related to the "
         "geophysical rate ratio, with errors clustered by country and with Driscoll-Kraay "
         "errors. Errors are clustered by country unless the row says otherwise.",
@@ -330,11 +330,11 @@ def render(parts: dict) -> str:
         "",
         "The estimates are associations within countries, not causal effects. Year effects "
         "remove growth in reporting that is common to all countries, but not growth that "
-        "differs between countries; country trends remove the linear part of that. The model "
-        "measures the effect of a year being warmer than usual for a country, which says "
+        "differs between countries, though country trends remove the linear part of that. The "
+        "model measures the effect of a year being warmer than usual for a country, which says "
         "little about how decades of warming change disaster risk. Several checks were run, "
-        "so the main model, fixed in advance, is the result to read; the others show how much "
-        "it depends on the choices made.",
+        "so the main model, fixed in advance, is the result to read, and the others show how "
+        "much it depends on the choices made.",
         "",
     ]
     return "\n".join(lines)

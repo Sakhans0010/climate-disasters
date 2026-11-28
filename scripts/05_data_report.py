@@ -35,11 +35,7 @@ log = logging.getLogger("05_data_report")
 
 
 def shown(path: Path) -> Path:
-    """Return path relative to the repository root when it lies inside it.
-
-    Paths outside the repository are returned unchanged. Logging relative paths keeps the log
-    readable.
-    """
+    """Return path relative to the repository root, or unchanged if it lies outside it."""
     return path.relative_to(paths.ROOT) if path.is_relative_to(paths.ROOT) else path
 
 

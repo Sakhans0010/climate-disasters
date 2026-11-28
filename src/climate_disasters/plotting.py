@@ -290,10 +290,10 @@ def anomaly_effects_figure(estimates: pd.DataFrame) -> Figure:
     Takes the estimates table from global_models.estimates, primary outcome only. Panel
     (a) shows rate ratios per °C on a log axis: the pre-specified and the main negative
     binomial for each group, and the negative-control ratio of rate ratios. Panel (b)
-    shows percent change per °C from first differences of log counts (zero years dropped)
+    shows per cent change per °C from first differences of log counts (zero years dropped)
     for each group, and the year-to-year negative-control test, also on a log axis so
     that both panels compare the groups on a relative scale. Climate-related estimates
-    are blue, geophysical vermillion and the negative-control tests black; the marker
+    are blue, geophysical vermilion and the negative-control tests black, and the marker
     shape gives the window.
     """
     with style():
@@ -308,15 +308,15 @@ def anomaly_effects_figure(estimates: pd.DataFrame) -> Figure:
         top.set_xticks(ticks, [f"{v:g}" for v in ticks])
         top.xaxis.set_minor_locator(NullLocator())
         top.set_xlabel("Rate ratio per °C (log scale)")
-        # Percent changes are drawn as the factor 1 + change on a log axis, the same scale as
-        # the rate ratios above, and labelled back in percent.
+        # Per cent changes are drawn as the factor 1 + change on a log axis, the same scale
+        # as the rate ratios above, and labelled back in per cent.
         _effect_panel(
             bottom, estimates, CHANGE_MODELS, reference=1.0, to_axis=lambda v: 1 + v / 100
         )
         bottom.set_xscale("log")
         shown = estimates[estimates["model"].isin(CHANGE_MODELS)]
         low, high = 1 + shown["ci_low"].min() / 100, 1 + shown["ci_high"].max() / 100
-        # Percent labels are wider than ratios, so only every second doubling is labelled.
+        # Per cent labels are wider than ratios, so only every second doubling is labelled.
         doublings = [2.0**k for k in range(-6, 7) if low / 1.5 <= 2.0**k <= high * 1.5]
         labelled = [f for f in doublings if round(np.log2(f)) % 2 == 0]
         bottom.set_xticks(
@@ -447,7 +447,7 @@ def warming_map(geodata, column: str = "warming") -> Figure:
     """Return Figure 5.3, a choropleth of warming in the Equal Earth projection.
 
     Takes unit polygons in longitude and latitude with the warming column, missing where
-    a polygon has no value; polygons to be left off the map must already be removed.
+    a polygon has no value. Polygons to be left off the map must already be removed.
     Colours are ColorBrewer RdBu, reversed so that red is warming, in WARMING_STEP bands
     symmetric about 0 and wide enough to hold the largest absolute value.
     """
@@ -490,7 +490,7 @@ def clusters_map(geodata, column: str = "cluster", fdr_column: str = "significan
 
     Takes unit polygons with the cluster column (a key of CLUSTER_COLOURS, or missing for
     polygons without a value) and fdr_column, true where a unit survives the
-    Benjamini-Hochberg correction; those units get a thick black outline. Every cluster
+    Benjamini-Hochberg correction, and those units get a thick black outline. Every cluster
     type appears in the legend, with its count, even when no country falls in it.
     """
     projected = _drawn(geodata)
@@ -518,7 +518,7 @@ def clusters_map(geodata, column: str = "cluster", fdr_column: str = "significan
     return fig
 
 
-# The groups sit just above and below each row; single-outcome rows sit on the row.
+# The groups sit just above and below each row, and single-outcome rows sit on the row.
 PANEL_OFFSETS = {
     "n_climate_related": -0.15,
     "n_geophysical": 0.15,
@@ -535,7 +535,7 @@ PANEL_COLOURS = {
 }
 
 
-# The figure says which row was fixed in advance; the estimates table and report keep
+# The figure says which row was fixed in advance. The estimates table and report keep
 # the specification's own label.
 PANEL_ROW_LABELS = {"Main model": "Main model (pre-specified)"}
 
@@ -545,9 +545,9 @@ def panel_effects_figure(estimates: pd.DataFrame) -> Figure:
 
     Takes panel_specs.estimate's table and draws the current-year temperature effect with
     its 95% interval for each specification, in the table's order, on a log axis.
-    Climate-related estimates are blue, geophysical vermillion, and the negative-control
+    Climate-related estimates are blue, geophysical vermilion, and the negative-control
     ratio of rate ratios black. Floods and storms are climate-related types, so they are
-    blue; a grey line sets the exploratory and negative-control rows apart.
+    blue. A grey line sets the exploratory and negative-control rows apart.
     """
     rows = estimates[estimates["term"] != "tas_lag1"]
     labels = list(dict.fromkeys(rows["label"]))

@@ -1,7 +1,7 @@
 """Reading and validating World Bank population (WDI indicator SP.POP.TOTL).
 
 The bulk CSV has four lines of notes above the header and one column per year. Its
-companion metadata file gives each code a Region; codes with an empty Region are
+companion metadata file gives each code a Region, and codes with an empty Region are
 aggregates such as WLD or HIC. Some codes in the data file, such as INX ("Not
 classified"), are missing from the metadata altogether.
 """
@@ -38,7 +38,7 @@ def read_raw(data_path: Path, metadata_path: Path) -> pd.DataFrame:
             raise PopulationValidationError(f"{name} is missing expected columns: {missing}")
 
     # Every line of the World Bank file ends with a comma, which pandas reads as an extra
-    # empty column; keeping only the year columns leaves it out.
+    # empty column. Keeping only the year columns leaves it out.
     years = [c for c in data.columns if c.isdigit()]
     long = data.melt(
         id_vars="Country Code", value_vars=years, var_name="year", value_name="population"

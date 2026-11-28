@@ -8,7 +8,7 @@ This is the first half of RQ3: how much each country has warmed relative to its 
 
 The main measure was fixed before any result was seen: each country's mean CRU TS temperature over 1992-2021 minus its mean over 1901-1930, two 30-year normals, from the CCKP data used in step 04 on the modern country key. The sensitivity check is the linear trend over 1901-2021 in °C per decade, with a Newey-West interval.
 
-Of the 246 CCKP units, 244 have all 30 years in both normals; Saint Barthelemy (BLM) and Bouvet Island (BVT) have no values and are dropped. Warming ranges from -0.25 °C to +2.70 °C, with a median of +0.94 °C; 112 units warmed by more than 1 °C, and 3 have a value below 0: Kiribati (KIR), Pitcairn Islands (PCN) and Timor-Leste (TLS). The trend's interval lies above 0 for 232 of 244 units. The two measures agree closely (Pearson 0.992, Spearman 0.993), so the choice between them does not matter for what follows.
+Of the 246 CCKP units, 244 have all 30 years in both normals. Saint Barthelemy (BLM) and Bouvet Island (BVT) have no values and are dropped. Warming ranges from -0.25 °C to +2.70 °C, with a median of +0.94 °C. In all, 112 units warmed by more than 1 °C, and 3 have a value below 0: Kiribati (KIR), Pitcairn Islands (PCN) and Timor-Leste (TLS). The trend's interval lies above 0 for 232 of 244 units. The two measures agree closely (Pearson 0.992, Spearman 0.993), so the choice between them does not matter for what follows.
 
 The ten units that warmed most and the ten that warmed least:
 
@@ -52,7 +52,7 @@ The Dominican Republic's warming of +1.80 °C ranks 2 of 244 units and is implau
 | 1961-1990 | -0.33 | 0.12 |
 | 1992-2021 | -0.30 | 0.10 |
 
-The same check for every country: a unit is flagged when its warming lies more than 0.3 °C above the highest, or below the lowest, of its 5 nearest neighbours by great-circle distance, a rule fixed before its results were seen. 6 units are flagged. The list is a guide to where the data deserve a closer look, not a list of errors.
+The same check is applied to every country. A unit is flagged when its warming lies more than 0.3 °C above the highest, or below the lowest, of its 5 nearest neighbours by great-circle distance, a rule fixed before its results were seen. This flags 6 units. The list is a guide to where the data deserve a closer look, not a list of errors.
 
 | Country | Warming (°C) | Neighbours' range (°C) | Outside by (°C) | Five nearest neighbours | Likely cause |
 | --- | ---: | --- | ---: | --- | --- |
@@ -63,11 +63,11 @@ The same check for every country: a unit is flagged when its warming lies more t
 | Brazil (BRA) | +0.84 | +0.06 to +0.48 | 0.36 | BOL PRY GUF SUR GUY | Unusual neighbourhood |
 | Timor-Leste (TLS) | -0.18 | +0.12 to +0.74 | 0.30 | IDN MYS BRN AUS PNG | Unusual neighbourhood |
 
-The 6 flagged units fall into three groups by likely cause. Svalbard and Jan Mayen (SJM) is a real local extreme: Svalbard lies at the edge of the Barents Sea, where the retreat of sea ice has made warming among the fastest measured anywhere, a well-documented case of Arctic amplification, and none of its five nearest neighbours shares that setting. The Dominican Republic (DOM) is a probable station-coverage artefact, for the reasons given above. The other 4 are unusual neighbourhoods to look at, not errors: Australia (AUS) is a continent whose nearest centroids are small tropical islands and Timor-Leste; Brazil (BRA) is a country spanning many climates whose nearest centroids are Bolivia, Paraguay and the three Guianas; Bermuda (BMU) is an isolated mid-Atlantic island whose five nearest neighbours are all Caribbean islands well to the south; Timor-Leste (TLS) is half of a small island whose neighbours are large countries with centroids far from it, and whose value below 0 the climatology caveat also covers.
+The 6 flagged units fall into three groups by likely cause. Svalbard and Jan Mayen (SJM) is a real local extreme. Svalbard lies at the edge of the Barents Sea, where the retreat of sea ice has made warming among the fastest measured anywhere, a standard example of Arctic amplification, and none of its five nearest neighbours shares that setting. The Dominican Republic (DOM) is a probable station-coverage artefact, for the reasons given above. The other 4 are explained by unusual neighbourhoods. Australia (AUS) is a continent whose nearest centroids are small tropical islands and Timor-Leste. Brazil (BRA) is a country spanning many climates whose nearest centroids are Bolivia, Paraguay and the three Guianas. Bermuda (BMU) is an isolated mid-Atlantic island whose five nearest neighbours are all Caribbean islands well to the south. Timor-Leste (TLS) is half of a small island whose neighbours are large countries with centroids far from it, and whose value below 0 the climatology caveat also covers.
 
 ## Matching countries to the map
 
-Boundaries are Natural Earth 1:10m Admin 0 Countries, version 5.1.1, in the Equal Earth projection, which preserves area. They are matched on ADM0_A3, which is complete and unique; ISO_A3 is missing for France, Norway and others, and ISO_A3_EH repeats codes across rows. Five Natural Earth codes are translated to ISO: KOS to XKX, PSX to PSE, SDS to SSD, SAH to ESH, ALD to ALA. Ten units that Natural Earth draws inside a parent are split out by the boxes in `data/reference/ne_split_parts.csv`, so that, for example, French Guiana is coloured by its own warming rather than mainland France's:
+Boundaries are Natural Earth 1:10m Admin 0 Countries, version 5.1.1, in the Equal Earth projection, which preserves area. They are matched on ADM0_A3, which is complete and unique. ISO_A3 is missing for France, Norway and others, and ISO_A3_EH repeats codes across rows. Five Natural Earth codes are translated to ISO: KOS to XKX, PSX to PSE, SDS to SSD, SAH to ESH, ALD to ALA. Ten units that Natural Earth draws inside a parent are split out by the boxes in `data/reference/ne_split_parts.csv`, so that, for example, French Guiana is coloured by its own warming rather than mainland France's:
 
 | Unit | Drawn inside |
 | --- | --- |
@@ -82,15 +82,15 @@ Boundaries are Natural Earth 1:10m Admin 0 Countries, version 5.1.1, in the Equa
 | Svalbard and Jan Mayen (SJM) | Norway (NOR) |
 | Tokelau (TKL) | New Zealand (NZL) |
 
-After the split, units with a value but no polygon: none. 22 polygons have no value and are drawn as no data: Akrotiri Sovereign Base Area (WSB); Ashmore and Cartier Islands (ATC); Bajo Nuevo Bank (Petrel Is.) (BJN); Baykonur Cosmodrome (KAB); Bir Tawil (BRT); Brazilian Island (BRI); Clipperton Island (CLP); Coral Sea Islands (CSI); Cyprus No Mans Area (CNM); Dhekelia Sovereign Base Area (ESB); Falkland Islands (FLK); Northern Cyprus (CYN); Saint Barthelemy (BLM); Scarborough Reef (SCR); Serranilla Bank (SER); Siachen Glacier (KAS); Somaliland (SOL); South Georgia and the Islands (SGS); Southern Patagonian Ice Field (SPI); Spratly Islands (PGA); US Naval Base Guantanamo Bay (USG); Western Sahara (ESH). Antarctica has no value either and is left off the maps.
+After the split, units with a value but no polygon: none. There are 22 polygons with no value, drawn as no data: Akrotiri Sovereign Base Area (WSB); Ashmore and Cartier Islands (ATC); Bajo Nuevo Bank (Petrel Is.) (BJN); Baykonur Cosmodrome (KAB); Bir Tawil (BRT); Brazilian Island (BRI); Clipperton Island (CLP); Coral Sea Islands (CSI); Cyprus No Mans Area (CNM); Dhekelia Sovereign Base Area (ESB); Falkland Islands (FLK); Northern Cyprus (CYN); Saint Barthelemy (BLM); Scarborough Reef (SCR); Serranilla Bank (SER); Siachen Glacier (KAS); Somaliland (SOL); South Georgia and the Islands (SGS); Southern Patagonian Ice Field (SPI); Spratly Islands (PGA); US Naval Base Guantanamo Bay (USG); Western Sahara (ESH). Antarctica has no value either and is left off the maps.
 
 ![Figure 5.3](figures/fig5_3_country_warming.png)
 
-*Figure 5.3.* Warming by country: mean temperature over 1992-2021 minus 1901-1930 (CRU TS via CCKP), in 0.25 °C bands of equal width on both sides of 0. Hatched grey marks areas without a value. Antarctica is not shown. Very small countries are too small to see at this scale.
+*Figure 5.3.* Warming by country: mean temperature over 1992-2021 minus 1901-1930 (CRU TS via CCKP), in 0.25 °C bands of equal width on both sides of 0. Hatched grey marks areas without a value. Antarctica is not shown. The smallest countries are too small to see at this scale.
 
 ## Spatial clustering
 
-Global Moran's I measures whether neighbouring countries have similar warming. The main weights link each country to its 5 nearest neighbours by great-circle distance between centroids (each country's largest polygon), row-standardised. Inference is by 999 random permutations with a fixed seed. Queen contiguity links countries that share a border or corner; units with no land neighbour, 82 of them including Australia (AUS), Iceland (ISL), Japan (JPN) and New Zealand (NZL), are left out of that check rather than given made-up neighbours.
+Global Moran's I measures whether neighbouring countries have similar warming. The main weights link each country to its 5 nearest neighbours by great-circle distance between centroids (each country's largest polygon), row-standardised. Inference is by 999 random permutations with a fixed seed. Queen contiguity links countries that share a border or corner. Units with no land neighbour, 82 of them including Australia (AUS), Iceland (ISL), Japan (JPN) and New Zealand (NZL), are left out of that check rather than given made-up neighbours.
 
 | Check | Weights | Units | Moran's I | Expected under no clustering | p (999 permutations) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -102,28 +102,28 @@ Global Moran's I measures whether neighbouring countries have similar warming. T
 | Without small units | k = 5 | 176 | 0.659 | -0.0057 | 0.001 |
 | Step 04 sample only | k = 5 | 214 | 0.730 | -0.0047 | 0.001 |
 
-Warming is strongly clustered in space: countries tend to have warmed by similar amounts to their neighbours. The result holds under every check: other numbers of neighbours, contiguity instead of distance, without the small units and on the step 04 sample alone. Every p-value is the smallest that 999 permutations can give, so the evidence is stronger than the p-values can show.
+Warming is strongly clustered in space. Countries tend to have warmed by similar amounts to their neighbours. The result holds under every check: other numbers of neighbours, contiguity instead of distance, without the small units and on the step 04 sample alone. Every p-value is the smallest that 999 permutations can give, so the evidence is stronger than the p-values can show.
 
 Without the 68 units smaller than one 0.5° grid cell, Moran's I is 0.659 against 0.690 with them, so the result does not depend on them.
 
 ## Local clusters
 
-Local Moran's I (LISA) tests each country against its neighbours, with the main weights. Each significant country is High-High (high warming among high-warming neighbours), Low-Low, High-Low or Low-High. The p-values are two-sided and come from 9,999 conditional permutations: with only 999, no p-value could fall below 0.001, while a false discovery rate correction across all countries needs p-values below 0.05 / 244, so nothing could ever pass it.
+Local Moran's I (LISA) tests each country against its neighbours, with the main weights. Each significant country is High-High (high warming among high-warming neighbours), Low-Low, High-Low or Low-High. The p-values are two-sided and come from 9,999 conditional permutations, because with only 999 no p-value could fall below 0.001, while a false discovery rate correction across all countries needs p-values below 0.05 / 244, so nothing could ever pass it.
 
 At p < 0.05: High-High: 55; Low-High: 0; Low-Low: 39; High-Low: 0; Not significant: 150.
 
-These are 244 tests at once, so about 12 countries would be significant by chance even with no local clustering; the tests also overlap, because neighbouring countries share neighbours. 94 are significant at p < 0.05. After a Benjamini-Hochberg false discovery rate correction, 24 remain (10 High-High, 14 Low-Low): Andorra (AND), Australia (AUS), Austria (AUT), Brazil (BRA), Switzerland (CHE), Spain (ESP), Federated States of Micronesia (FSM), Croatia (HRV), Italy (ITA), Liechtenstein (LIE), Marshall Islands (MHL), Mauritius (MUS), New Caledonia (NCL), Nauru (NRU), New Zealand (NZL), Palau (PLW), Papua New Guinea (PNG), Réunion (REU), Solomon Islands (SLB), San Marino (SMR), Slovenia (SVN), Seychelles (SYC), Vatican (VAT) and Vanuatu (VUT).
+These are 244 tests at once, so about 12 countries would be significant by chance even with no local clustering. The tests also overlap, because neighbouring countries share neighbours. Of the 244, 94 are significant at p < 0.05. After a Benjamini-Hochberg false discovery rate correction, 24 remain (10 High-High, 14 Low-Low): Andorra (AND), Australia (AUS), Austria (AUT), Brazil (BRA), Switzerland (CHE), Spain (ESP), Federated States of Micronesia (FSM), Croatia (HRV), Italy (ITA), Liechtenstein (LIE), Marshall Islands (MHL), Mauritius (MUS), New Caledonia (NCL), Nauru (NRU), New Zealand (NZL), Palau (PLW), Papua New Guinea (PNG), Réunion (REU), Solomon Islands (SLB), San Marino (SMR), Slovenia (SVN), Seychelles (SYC), Vatican (VAT) and Vanuatu (VUT).
 
-All significant countries are in clusters of like with like; there are no High-Low or Low-High outliers. The High-High clusters cover Europe, Russia and Central Asia, parts of the Middle East and several Caribbean islands; the Low-Low clusters cover much of South America, central Africa, maritime South-East Asia, Australia and the Pacific islands.
+All significant countries are in clusters of like with like, and there are no High-Low or Low-High outliers. The High-High clusters cover Europe, Russia and Central Asia, parts of the Middle East and several Caribbean islands. The Low-Low clusters cover much of South America, central Africa, maritime South-East Asia, Australia and the Pacific islands.
 
-Without the Dominican Republic, 11 of the 13 Caribbean High-High units (UN M49 Caribbean) keep their class and Aruba (ABW) and Curaçao (CUW) become not significant, while Venezuela (VEN) stays High-High; elsewhere Myanmar (MMR) moves from not significant to Low-Low (p 0.0525 to 0.0497).
+Without the Dominican Republic, 11 of the 13 Caribbean High-High units (UN M49 Caribbean) keep their class and Aruba (ABW) and Curaçao (CUW) become not significant, while Venezuela (VEN) stays High-High. Elsewhere Myanmar (MMR) moves from not significant to Low-Low (p 0.0525 to 0.0497).
 
 ![Figure 5.4](figures/fig5_4_warming_clusters.png)
 
-*Figure 5.4.* Local Moran (LISA) clusters of warming (two-sided, 9,999 permutations, 5 nearest neighbours by great-circle distance), with the number of countries in each class. Colours show p < 0.05 before any correction for multiple testing, so some coloured countries are expected by chance. Thick black outlines mark the 24 that remain significant after a Benjamini-Hochberg false discovery rate correction; several of them are too small to see at this scale. Hatched grey marks areas without a value. Antarctica is not shown.
+*Figure 5.4.* Local Moran (LISA) clusters of warming (two-sided, 9,999 permutations, 5 nearest neighbours by great-circle distance), with the number of countries in each class. Colours show p < 0.05 before any correction for multiple testing, so some coloured countries are expected by chance. Thick black outlines mark the 24 that remain significant after a Benjamini-Hochberg false discovery rate correction, though several of them are too small to see at this scale. Hatched grey marks areas without a value. Antarctica is not shown.
 
 ## Warming and latitude
 
-Warming correlates with absolute latitude (Pearson 0.60, Spearman 0.61, using each country's centroid). Arctic amplification explains part of the clustering: warming rises with distance from the equator, and countries at similar latitudes are neighbours.
+Warming correlates with absolute latitude (Pearson 0.60, Spearman 0.61, using each country's centroid). Arctic amplification explains part of the clustering, because warming rises with distance from the equator and countries at similar latitudes are neighbours.
 
-A linear regression of warming on absolute latitude gives +0.16 °C per 10° of latitude (R² 0.365); a quadratic in absolute latitude, which lets the gradient curve, gives R² 0.373. Moran's I of the residuals, with the main weights and 9,999 permutations, is 0.582 (p < 0.001) for the straight line and 0.562 (p < 0.001) for the quadratic, against 0.690 for warming itself. Clustering remains under both: neighbouring countries share warming beyond what either a straight or a curved latitude gradient predicts.
+A linear regression of warming on absolute latitude gives +0.16 °C per 10° of latitude (R² 0.365), and a quadratic in absolute latitude, which lets the gradient curve, gives R² 0.373. Moran's I of the residuals, with the main weights and 9,999 permutations, is 0.582 (p < 0.001) for the straight line and 0.562 (p < 0.001) for the quadratic, against 0.690 for warming itself. Clustering remains under both, so neighbouring countries share warming beyond what either a straight or a curved latitude gradient predicts.

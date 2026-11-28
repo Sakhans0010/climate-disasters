@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 DATA = ROOT / "data"
-RAW = DATA / "raw"  # files exactly as downloaded; never edited
+RAW = DATA / "raw"  # files exactly as downloaded, never edited
 INTERIM = DATA / "interim"  # cleaned single-source tables
 PROCESSED = DATA / "processed"  # joined, analysis-ready tables
 REFERENCE = DATA / "reference"  # hand-maintained lookup tables (country codes etc.)

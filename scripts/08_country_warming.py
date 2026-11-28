@@ -37,11 +37,7 @@ log = logging.getLogger("08_country_warming")
 
 
 def shown(path: Path) -> Path:
-    """Return path relative to the repository root when it lies inside it.
-
-    Paths outside the repository are returned unchanged. Logging relative paths keeps the
-    log readable.
-    """
+    """Return path relative to the repository root, or unchanged if it lies outside it."""
     return path.relative_to(paths.ROOT) if path.is_relative_to(paths.ROOT) else path
 
 
@@ -124,7 +120,7 @@ def main(table_path: Path, report_path: Path, figures: Path) -> None:
     }
 
     log.info(
-        "%d units with warming; dropped %s; %d small",
+        "%d units with warming, dropped %s, %d small",
         len(table),
         dropped,
         len(small & set(values.index)),
@@ -165,7 +161,7 @@ def main(table_path: Path, report_path: Path, figures: Path) -> None:
     log.info("LISA without DOM changes: %s", list(changed.loc[changed["changed"], "iso"]))
     failed = [k for k, v in warming_report.expected_pattern(parts).items() if not v]
     if failed:
-        log.warning("interpretation left out of the report; pattern checks failed: %s", failed)
+        log.warning("interpretation left out of the report, pattern checks failed: %s", failed)
 
     table_path.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(table_path, index=False)
