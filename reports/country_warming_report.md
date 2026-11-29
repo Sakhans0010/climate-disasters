@@ -84,9 +84,9 @@ Boundaries are Natural Earth 1:10m Admin 0 Countries, version 5.1.1, in the Equa
 
 After the split, units with a value but no polygon: none. There are 22 polygons with no value, drawn as no data: Akrotiri Sovereign Base Area (WSB); Ashmore and Cartier Islands (ATC); Bajo Nuevo Bank (Petrel Is.) (BJN); Baykonur Cosmodrome (KAB); Bir Tawil (BRT); Brazilian Island (BRI); Clipperton Island (CLP); Coral Sea Islands (CSI); Cyprus No Mans Area (CNM); Dhekelia Sovereign Base Area (ESB); Falkland Islands (FLK); Northern Cyprus (CYN); Saint Barthelemy (BLM); Scarborough Reef (SCR); Serranilla Bank (SER); Siachen Glacier (KAS); Somaliland (SOL); South Georgia and the Islands (SGS); Southern Patagonian Ice Field (SPI); Spratly Islands (PGA); US Naval Base Guantanamo Bay (USG); Western Sahara (ESH). Antarctica has no value either and is left off the maps.
 
-![Figure 5.3](figures/fig5_3_country_warming.png)
+![Figure 5.5](figures/fig5_3_country_warming.png)
 
-*Figure 5.3.* Warming by country: mean temperature over 1992-2021 minus 1901-1930 (CRU TS via CCKP), in 0.25 °C bands of equal width on both sides of 0. Hatched grey marks areas without a value. Antarctica is not shown. The smallest countries are too small to see at this scale.
+*Figure 5.5.* Warming by country: mean temperature over 1992-2021 minus 1901-1930 (CRU TS via CCKP), in 0.25 °C bands of equal width on both sides of 0. Hatched grey marks areas without a value. Antarctica is not shown. The smallest countries are too small to see at this scale.
 
 ## Spatial clustering
 
@@ -118,9 +118,9 @@ All significant countries are in clusters of like with like, and there are no Hi
 
 Without the Dominican Republic, 11 of the 13 Caribbean High-High units (UN M49 Caribbean) keep their class and Aruba (ABW) and Curaçao (CUW) become not significant, while Venezuela (VEN) stays High-High. Elsewhere Myanmar (MMR) moves from not significant to Low-Low (p 0.0525 to 0.0497).
 
-![Figure 5.4](figures/fig5_4_warming_clusters.png)
+![Figure 5.6](figures/fig5_4_warming_clusters.png)
 
-*Figure 5.4.* Local Moran (LISA) clusters of warming (two-sided, 9,999 permutations, 5 nearest neighbours by great-circle distance), with the number of countries in each class. Colours show p < 0.05 before any correction for multiple testing, so some coloured countries are expected by chance. Thick black outlines mark the 24 that remain significant after a Benjamini-Hochberg false discovery rate correction, though several of them are too small to see at this scale. Hatched grey marks areas without a value. Antarctica is not shown.
+*Figure 5.6.* Local Moran (LISA) clusters of warming (two-sided, 9,999 permutations, 5 nearest neighbours by great-circle distance), with the number of countries in each class. Colours show p < 0.05 before any correction for multiple testing, so some coloured countries are expected by chance. Thick black outlines mark the 24 that remain significant after a Benjamini-Hochberg false discovery rate correction, though several of them are too small to see at this scale. Hatched grey marks areas without a value. Antarctica is not shown.
 
 ## Warming and latitude
 

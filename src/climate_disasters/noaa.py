@@ -1,8 +1,9 @@
 """Reading and validating the NOAA global temperature anomaly series.
 
 The main file is NOAA NCEI's Climate at a Glance export of global land and ocean annual
-anomalies, one row per year. It does not state its baseline period, which data/README.md
-records as still to be confirmed. Step 08 also reads the land-only series, exported in
+anomalies, one row per year. The file does not state its baseline period, but NOAA's
+Climate at a Glance site gives the anomalies relative to the 1901-2000 average, as
+data/README.md records. Step 08 also reads the land-only series, exported in
 the current Climate at a Glance layout: lines starting with # (title, units and base
 period), then Year and "Departure from Average".
 """

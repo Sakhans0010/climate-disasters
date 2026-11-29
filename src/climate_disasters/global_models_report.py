@@ -946,13 +946,13 @@ def render(parts: dict) -> str:
             if best_climate == "linear_2025"
             else ""
         )
-        + "Figure 5.2 shows the predictions.",
+        + "Figure 5.4 shows the predictions.",
         "",
         "## Figures",
         "",
-        "![Figure 5.1](figures/fig5_1_anomaly_effects.png)",
+        "![Figure 5.3](figures/fig5_1_anomaly_effects.png)",
         "",
-        "*Figure 5.1.* Estimated effect of the NOAA anomaly with 95% intervals, by model, "
+        "*Figure 5.3.* Estimated effect of the NOAA anomaly with 95% intervals, by model, "
         "group and window. (a) Rate ratios per °C from the negative binomial with the "
         "pre-specified linear trend and with the selected trend, and the negative-control "
         "ratio of rate ratios, on a log scale. (b) Per cent change in events per °C from "
@@ -961,9 +961,9 @@ def render(parts: dict) -> str:
         "response is than the geophysical one), also on a log scale. The events-per-°C "
         "estimates of the first-difference and ARIMA-error models are in the table above.",
         "",
-        "![Figure 5.2](figures/fig5_2_out_of_sample.png)",
+        "![Figure 5.4](figures/fig5_2_out_of_sample.png)",
         "",
-        "*Figure 5.2.* Observed distinct events for 2001-2021 against the predictions of four "
+        "*Figure 5.4.* Observed distinct events for 2001-2021 against the predictions of four "
         "models fitted on 1901-2000, for (a) climate-related and (b) geophysical events.",
         "",
         "## Sensitivity: country-event rows",

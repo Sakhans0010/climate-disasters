@@ -40,7 +40,7 @@ def shown(path: Path) -> Path:
 
 
 def main(report_path: Path, figures: Path) -> None:
-    """Write the data report and Figures 3.2 and 3.3 from the outputs of steps 01-04.
+    """Write the data report and Figures 3.1 and 3.2 from the outputs of steps 01-04.
 
     The report goes to report_path and the figures to figures. The yearly comparison with the 2025
     thesis is skipped, and the log says so, when the git-ignored 2025 table is absent.

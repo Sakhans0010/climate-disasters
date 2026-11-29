@@ -426,9 +426,9 @@ def render(parts: dict) -> str:
         + "; ".join(no_data)
         + ". Antarctica has no value either and is left off the maps.",
         "",
-        "![Figure 5.3](figures/fig5_3_country_warming.png)",
+        "![Figure 5.5](figures/fig5_3_country_warming.png)",
         "",
-        "*Figure 5.3.* Warming by country: mean temperature over 1992-2021 minus 1901-1930 "
+        "*Figure 5.5.* Warming by country: mean temperature over 1992-2021 minus 1901-1930 "
         f"(CRU TS via CCKP), in {plotting.WARMING_STEP:g} °C bands of equal width on "
         "both sides of 0. Hatched grey marks areas without a value. Antarctica is not shown. "
         "The smallest countries are too small to see at this scale.",
@@ -479,9 +479,9 @@ def render(parts: dict) -> str:
         "",
         dominican_lisa_text,
         "",
-        "![Figure 5.4](figures/fig5_4_warming_clusters.png)",
+        "![Figure 5.6](figures/fig5_4_warming_clusters.png)",
         "",
-        "*Figure 5.4.* Local Moran (LISA) clusters of warming (two-sided, "
+        "*Figure 5.6.* Local Moran (LISA) clusters of warming (two-sided, "
         f"{spatial.LISA_PERMUTATIONS:,} permutations, {spatial.MAIN_K} nearest neighbours by "
         "great-circle distance), with the number of countries in each class. Colours show "
         "p < 0.05 before any correction for multiple testing, so some coloured countries are "

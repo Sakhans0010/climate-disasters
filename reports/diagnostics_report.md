@@ -19,7 +19,7 @@ Each of three outcomes is regressed on the anomaly over two windows: 1901-2021, 
 
 Geophysical events are a negative control, because warming cannot cause earthquakes or volcanic eruptions. Yet over 1901-2021 the anomaly accounts for 64% of their yearly variation. A regression that finds temperature explaining events it cannot cause is picking up something both series share, most plausibly a common upward trend, and the tests below show why that is the expected result for series like these.
 
-**Draft Table 4.1.** Assumptions of the 2025 model (country-events on the NOAA anomaly, 1901-2021), the tests used, their results, and what a failure means.
+**Table 5.2.** Assumptions of the 2025 model (country-events on the NOAA anomaly, 1901-2021), the tests used, their results, and what a failure means.
 
 | Assumption | Test | Result | What failure means |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Geophysical events are a negative control, because warming cannot cause earthqua
 
 ## Autocorrelation
 
-Durbin-Watson is near 2 when residuals are uncorrelated and near 0 when each residual resembles the last. Breusch-Godfrey and Ljung-Box test the same null of no autocorrelation at longer lags. For the 2025 model all three reject decisively, and Figures 4.1 and 4.2 show the long runs of residuals on the same side of the line.
+Durbin-Watson is near 2 when residuals are uncorrelated and near 0 when each residual resembles the last. Breusch-Godfrey and Ljung-Box test the same null of no autocorrelation at longer lags. For the 2025 model all three reject decisively, and Figures 5.1 and 5.2 show the long runs of residuals on the same side of the line.
 
 | Outcome | Window | Durbin-Watson | Breusch-Godfrey, lag 1 | Breusch-Godfrey, lag 2 | Ljung-Box, lag 5 | Ljung-Box, lag 10 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -44,13 +44,13 @@ Durbin-Watson is near 2 when residuals are uncorrelated and near 0 when each res
 | Climate-related events | 2000-2021 | 1.341 | 1.44 (p 0.231) | 2.62 (p 0.270) | 5.18 (p 0.394) | 6.54 (p 0.768) |
 | Geophysical events | 2000-2021 | 1.912 | 0.04 (p 0.851) | 0.11 (p 0.945) | 1.82 (p 0.873) | 5.42 (p 0.861) |
 
-![Figure 4.1](figures/fig4_1_baseline_residuals.png)
+![Figure 5.1](figures/fig4_1_baseline_residuals.png)
 
-*Figure 4.1.* Residuals of the 2025 model (country-events on the NOAA anomaly, 1901-2021) by year. The model predicts negative counts for 21 early years, and the residuals run in long streaks on one side of the fitted line rather than scattering around it.
+*Figure 5.1.* Residuals of the 2025 model (country-events on the NOAA anomaly, 1901-2021) by year. The model predicts negative counts for 21 early years, and the residuals run in long streaks on one side of the fitted line rather than scattering around it.
 
-![Figure 4.2](figures/fig4_2_residual_acf.png)
+![Figure 5.2](figures/fig4_2_residual_acf.png)
 
-*Figure 4.2.* Autocorrelation of the residuals of the 2025 model at lags 1 to 20 years, with the Bartlett 95% band around zero shaded. Residuals that were independent would stay inside the band.
+*Figure 5.2.* Autocorrelation of the residuals of the 2025 model at lags 1 to 20 years, with the Bartlett 95% band around zero shaded. Residuals that were independent would stay inside the band.
 
 ## How much the plain p-value overstates the evidence
 

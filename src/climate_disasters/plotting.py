@@ -109,7 +109,7 @@ def panel_label(ax, label: str) -> None:
 
 
 def missing_deaths_figure(shares: pd.DataFrame) -> Figure:
-    """Return Figure 3.2, the share without a death count by decade.
+    """Return Figure 3.1, the share without a death count by decade.
 
     Takes the table from report.missing_share_by_decade and draws climate-related and geophysical
     events with their 95% intervals as error bars.
@@ -146,7 +146,7 @@ def missing_deaths_figure(shares: pd.DataFrame) -> Figure:
 
 
 def global_series_figure(global_analysis: pd.DataFrame) -> Figure:
-    """Return Figure 3.3, events per year above the NOAA anomaly.
+    """Return Figure 3.2, events per year above the NOAA anomaly.
 
     Takes the step 04 global table and draws distinct events per year by group in panel (a) and the
     anomaly in panel (b), sharing the year axis.
@@ -184,7 +184,7 @@ SIGN_COLOURS = {"above": "#4D4D4D", "below": "#B3B3B3"}
 
 
 def residuals_figure(years, residuals) -> Figure:
-    """Return Figure 4.1, residuals by year as bars coloured by sign.
+    """Return Figure 5.1, residuals by year as bars coloured by sign.
 
     Takes years and residuals of the same length. Residuals above the fitted line are dark grey and
     those below light grey, so runs of the same sign stand out.
@@ -217,7 +217,7 @@ def residuals_figure(years, residuals) -> Figure:
 
 
 def acf_figure(acf_table: pd.DataFrame) -> Figure:
-    """Return Figure 4.2, the autocorrelation of residuals by lag.
+    """Return Figure 5.2, the autocorrelation of residuals by lag.
 
     Takes the table from diagnostics.residual_acf and draws each lag as a stem, with the 95% band
     around zero shaded.
@@ -241,7 +241,7 @@ def acf_figure(acf_table: pd.DataFrame) -> Figure:
     return fig
 
 
-# Rows of Figure 5.1, top to bottom, with the label shown on the axis.
+# Rows of Figure 5.3, top to bottom, with the label shown on the axis.
 RATIO_MODELS = {
     "nb_prespecified": "Linear trend (pre-specified)",
     "nb_main": "Selected trend (main)",
@@ -285,7 +285,7 @@ def _effect_panel(
 
 
 def anomaly_effects_figure(estimates: pd.DataFrame) -> Figure:
-    """Return Figure 5.1, the anomaly effect of each model and window with 95% intervals.
+    """Return Figure 5.3, the anomaly effect of each model and window with 95% intervals.
 
     Takes the estimates table from global_models.estimates, primary outcome only. Panel
     (a) shows rate ratios per °C on a log axis: the pre-specified and the main negative
@@ -356,7 +356,7 @@ MODEL_STYLES = {
 
 
 def out_of_sample_figure(predictions: pd.DataFrame) -> Figure:
-    """Return Figure 5.2, observed counts for 2001-2021 against each model's predictions.
+    """Return Figure 5.4, observed counts for 2001-2021 against each model's predictions.
 
     Takes the table from global_out_of_sample.out_of_sample_predictions and draws one panel per
     group: the observed counts in the group's colour, named in a legend inside the panel,
@@ -444,7 +444,7 @@ def _no_data_handle(label="No data"):
 
 
 def warming_map(geodata, column: str = "warming") -> Figure:
-    """Return Figure 5.3, a choropleth of warming in the Equal Earth projection.
+    """Return Figure 5.5, a choropleth of warming in the Equal Earth projection.
 
     Takes unit polygons in longitude and latitude with the warming column, missing where
     a polygon has no value. Polygons to be left off the map must already be removed.
@@ -486,7 +486,7 @@ def warming_map(geodata, column: str = "warming") -> Figure:
 
 
 def clusters_map(geodata, column: str = "cluster", fdr_column: str = "significant_fdr") -> Figure:
-    """Return Figure 5.4, the LISA cluster map in the Equal Earth projection.
+    """Return Figure 5.6, the LISA cluster map in the Equal Earth projection.
 
     Takes unit polygons with the cluster column (a key of CLUSTER_COLOURS, or missing for
     polygons without a value) and fdr_column, true where a unit survives the
@@ -541,7 +541,7 @@ PANEL_ROW_LABELS = {"Main model": "Main model (pre-specified)"}
 
 
 def panel_effects_figure(estimates: pd.DataFrame) -> Figure:
-    """Return Figure 5.5, the temperature rate ratio per °C of every panel model.
+    """Return Figure 5.7, the temperature rate ratio per °C of every panel model.
 
     Takes panel_specs.estimate's table and draws the current-year temperature effect with
     its 95% interval for each specification, in the table's order, on a log axis.

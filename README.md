@@ -36,10 +36,10 @@ Each step is a script in `scripts/`, run from the repository root in numerical o
 | 03 | `03_aggregate.py` | `data/processed/`: yearly and country-year counts by disaster group | Done |
 | 04 | `04_join_covariates.py` | `data/processed/global_analysis.csv` and `country_year_analysis.csv`: counts joined to NOAA anomalies, CCKP country temperatures and population | Done |
 | 05 | `05_data_report.py` | `reports/data_report.md` and `reports/figures/`: data-quality report and Chapter 3 figures | Done |
-| 06 | `06_diagnostics.py` | `reports/diagnostics_report.md` and Figures 4.1-4.2: diagnostics of the 2025 baseline regression | Done |
-| 07 | `07_global_models.py` | `data/processed/global_model_estimates.csv`, `reports/global_models_report.md` and Figures 5.1-5.2: corrected global models for RQ1 and RQ2 | Done |
-| 08 | `08_country_warming.py` | `data/processed/country_warming.csv`, `reports/country_warming_report.md` and Figures 5.3-5.4: country warming and its spatial clustering (first half of RQ3) | Done |
-| 09 | `09_panel_models.py` | `data/processed/panel_estimates.csv`, `reports/panel_report.md` and Figure 5.5: country-year Poisson models with country and year fixed effects (second half of RQ3) | Done |
+| 06 | `06_diagnostics.py` | `reports/diagnostics_report.md` and Figures 5.1-5.2: diagnostics of the 2025 baseline regression | Done |
+| 07 | `07_global_models.py` | `data/processed/global_model_estimates.csv`, `reports/global_models_report.md` and Figures 5.3-5.4: corrected global models for RQ1 and RQ2 | Done |
+| 08 | `08_country_warming.py` | `data/processed/country_warming.csv`, `reports/country_warming_report.md` and Figures 5.5-5.6: country warming and its spatial clustering (first half of RQ3) | Done |
+| 09 | `09_panel_models.py` | `data/processed/panel_estimates.csv`, `reports/panel_report.md` and Figure 5.7: country-year Poisson models with country and year fixed effects (second half of RQ3) | Done |
 
 ```bash
 python scripts/01_load_emdat.py

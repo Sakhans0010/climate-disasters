@@ -48,9 +48,9 @@ No check gives a climate-related rate ratio above 1. Holding precipitation fixed
 
 Floods and storms, the two most frequent climate-related types, were modelled separately with the main specification, counted as distinct events from the step 02 events file. Floods give 0.775 (0.682 to 0.880) on 174 units and storms 0.963 (0.847 to 1.096) on 172 units. Floods carry the negative association and storms show none. That fits the precipitation check, since a hotter year is often a drier one, with fewer floods. This split was chosen after the main model was fixed and has no negative control of its own, so it describes where the association sits rather than testing it.
 
-![Figure 5.5](figures/fig5_5_panel_effects.png)
+![Figure 5.7](figures/fig5_5_panel_effects.png)
 
-*Figure 5.5.* Rate ratio of recorded disasters per 1 °C of a country's temperature, within countries, 1993-2021, with 95% intervals, for the main Poisson model with country and year fixed effects and each check (log scale). Climate-related events are blue and geophysical vermilion. Floods and storms are climate-related types and exploratory. Black is the negative control, the ratio of the climate-related to the geophysical rate ratio, with errors clustered by country and with Driscoll-Kraay errors. Errors are clustered by country unless the row says otherwise.
+*Figure 5.7.* Rate ratio of recorded disasters per 1 °C of a country's temperature, within countries, 1993-2021, with 95% intervals, for the main Poisson model with country and year fixed effects and each check (log scale). Climate-related events are blue and geophysical vermilion. Floods and storms are climate-related types and exploratory. Black is the negative control, the ratio of the climate-related to the geophysical rate ratio, with errors clustered by country and with Driscoll-Kraay errors. Errors are clustered by country unless the row says otherwise.
 
 ## What the panel does not show
 

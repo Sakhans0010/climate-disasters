@@ -316,9 +316,9 @@ def render(parts: dict) -> str:
         f"events file. Floods give {ratio(flood)} on {flood['n_units']} units and storms "
         f"{ratio(storm)} on {storm['n_units']} units. " + type_text,
         "",
-        "![Figure 5.5](figures/fig5_5_panel_effects.png)",
+        "![Figure 5.7](figures/fig5_5_panel_effects.png)",
         "",
-        "*Figure 5.5.* Rate ratio of recorded disasters per 1 °C of a country's temperature, "
+        "*Figure 5.7.* Rate ratio of recorded disasters per 1 °C of a country's temperature, "
         f"within countries, {first}-{last}, with 95% intervals, for the main Poisson model with "
         "country and year fixed effects and each check (log scale). Climate-related events "
         "are blue and geophysical vermilion. Floods and storms are climate-related types and "

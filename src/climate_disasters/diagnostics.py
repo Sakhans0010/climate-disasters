@@ -368,7 +368,7 @@ SHORT_LABELS = {
     "n_events_geophysical": "geophysical events",
 }
 
-# What a failed test means for the 2025 model, for draft Table 4.1.
+# What a failed test means for the 2025 model, for Table 5.2.
 FAILURE_MEANING = {
     "autocorrelation": "Each year carries information about the next, so the effective sample "
     "is far smaller than 121 years and the plain standard errors and p-values are too small.",
@@ -703,7 +703,7 @@ def render(parts: dict) -> str:
         "share, most plausibly a common upward trend, and the tests below show why that is "
         "the expected result for series like these.",
         "",
-        "**Draft Table 4.1.** Assumptions of the 2025 model (country-events on the NOAA "
+        "**Table 5.2.** Assumptions of the 2025 model (country-events on the NOAA "
         "anomaly, 1901-2021), the tests used, their results, and what a failure means.",
         "",
         report.markdown_table(table_41),
@@ -713,20 +713,20 @@ def render(parts: dict) -> str:
         "Durbin-Watson is near 2 when residuals are uncorrelated and near 0 when each "
         "residual resembles the last. Breusch-Godfrey and Ljung-Box test the same null of no "
         "autocorrelation at longer lags. For the 2025 model all three reject decisively, and "
-        "Figures 4.1 and 4.2 show the long runs of residuals on the same side of the line.",
+        "Figures 5.1 and 5.2 show the long runs of residuals on the same side of the line.",
         "",
         report.markdown_table(autocorrelation_table),
         "",
-        "![Figure 4.1](figures/fig4_1_baseline_residuals.png)",
+        "![Figure 5.1](figures/fig4_1_baseline_residuals.png)",
         "",
-        "*Figure 4.1.* Residuals of the 2025 model (country-events on the NOAA anomaly, "
+        "*Figure 5.1.* Residuals of the 2025 model (country-events on the NOAA anomaly, "
         f"1901-2021) by year. The model predicts negative counts for {len(negative_years)} "
         "early years, and the residuals run in long streaks on one side of the fitted line "
         "rather than scattering around it.",
         "",
-        "![Figure 4.2](figures/fig4_2_residual_acf.png)",
+        "![Figure 5.2](figures/fig4_2_residual_acf.png)",
         "",
-        "*Figure 4.2.* Autocorrelation of the residuals of the 2025 model at lags 1 to "
+        "*Figure 5.2.* Autocorrelation of the residuals of the 2025 model at lags 1 to "
         f"{ACF_LAGS} years, with the Bartlett 95% band around zero shaded. Residuals that were "
         "independent would stay inside the band.",
         "",

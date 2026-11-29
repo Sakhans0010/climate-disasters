@@ -187,17 +187,17 @@ Four models are fitted on 1901-2000 and used to predict 2001-2021 from the obser
 | Geophysical | Trend + anomaly (NB, linear trend) | 20.8 | 25.5 |
 | Geophysical | Naive (2000 value repeated) | 7.6 | 8.9 |
 
-For climate-related events the 2025 linear model has the smallest error. That is not support for the 2025 inference. The exercise tests extrapolation, and recorded climate-related events stopped rising around 2000. Observed counts in 2001-2021 range from 228 to 368, while the trend learned on 1901-2000 predicts 990 for 2021. No trend learned on 1901-2000 anticipates that plateau in recording. The 2025 model's straight line in the anomaly happens to stay near the plateau because the anomaly rose only modestly after 2000. It is good at this extrapolation for that reason, not because temperature drives the counts. Figure 5.2 shows the predictions.
+For climate-related events the 2025 linear model has the smallest error. That is not support for the 2025 inference. The exercise tests extrapolation, and recorded climate-related events stopped rising around 2000. Observed counts in 2001-2021 range from 228 to 368, while the trend learned on 1901-2000 predicts 990 for 2021. No trend learned on 1901-2000 anticipates that plateau in recording. The 2025 model's straight line in the anomaly happens to stay near the plateau because the anomaly rose only modestly after 2000. It is good at this extrapolation for that reason, not because temperature drives the counts. Figure 5.4 shows the predictions.
 
 ## Figures
 
-![Figure 5.1](figures/fig5_1_anomaly_effects.png)
+![Figure 5.3](figures/fig5_1_anomaly_effects.png)
 
-*Figure 5.1.* Estimated effect of the NOAA anomaly with 95% intervals, by model, group and window. (a) Rate ratios per °C from the negative binomial with the pre-specified linear trend and with the selected trend, and the negative-control ratio of rate ratios, on a log scale. (b) Per cent change in events per °C from first differences of log counts, with years without recorded events dropped, and the year-to-year negative-control test (how much larger the climate-related response is than the geophysical one), also on a log scale. The events-per-°C estimates of the first-difference and ARIMA-error models are in the table above.
+*Figure 5.3.* Estimated effect of the NOAA anomaly with 95% intervals, by model, group and window. (a) Rate ratios per °C from the negative binomial with the pre-specified linear trend and with the selected trend, and the negative-control ratio of rate ratios, on a log scale. (b) Per cent change in events per °C from first differences of log counts, with years without recorded events dropped, and the year-to-year negative-control test (how much larger the climate-related response is than the geophysical one), also on a log scale. The events-per-°C estimates of the first-difference and ARIMA-error models are in the table above.
 
-![Figure 5.2](figures/fig5_2_out_of_sample.png)
+![Figure 5.4](figures/fig5_2_out_of_sample.png)
 
-*Figure 5.2.* Observed distinct events for 2001-2021 against the predictions of four models fitted on 1901-2000, for (a) climate-related and (b) geophysical events.
+*Figure 5.4.* Observed distinct events for 2001-2021 against the predictions of four models fitted on 1901-2000, for (a) climate-related and (b) geophysical events.
 
 ## Sensitivity: country-event rows
 

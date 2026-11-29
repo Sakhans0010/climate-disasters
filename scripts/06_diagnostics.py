@@ -28,7 +28,7 @@ def shown(path: Path) -> Path:
 
 
 def main(report_path: Path, figures: Path) -> None:
-    """Diagnose the 2025 regression and write the report and Figures 4.1 and 4.2.
+    """Diagnose the 2025 regression and write the report and Figures 5.1 and 5.2.
 
     Reads the step 04 global table, runs every diagnostic and logs the key results. The report goes
     to report_path and the figures to figures.

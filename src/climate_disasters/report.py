@@ -469,8 +469,8 @@ def render(parts: dict) -> str:
         "## Sources",
         "",
         "Provider, version, licence and download date come from `data/reference/sources.csv`, "
-        'and years and size come from the files themselves. Entries marked "to confirm" are still '
-        "being checked.",
+        'and years and size come from the files themselves. Entries marked "not recorded" were '
+        "not noted when the file was downloaded and cannot be recovered from the file itself.",
         "",
         markdown_table(parts["sources"]),
         "",
@@ -488,7 +488,7 @@ def render(parts: dict) -> str:
         "their rows. Tables in this report count missing deaths per country-event, because EM-DAT "
         "records deaths for each affected country.",
         "",
-        "**Draft Table 3.2.** Country-events, distinct events and the share of country-events "
+        "**Table 3.3.** Country-events, distinct events and the share of country-events "
         "without "
         "a death count, by analysis group and EM-DAT subgroup, 1900-2021.",
         "",
@@ -517,23 +517,23 @@ def render(parts: dict) -> str:
         "",
         markdown_table(period_shown, right=list(period_shown.columns[1:])),
         "",
-        "![Figure 3.2](figures/fig3_2_missing_deaths.png)",
+        "![Figure 3.1](figures/fig3_2_missing_deaths.png)",
         "",
-        "*Figure 3.2.* Share of country-events without a recorded death count by decade, for "
+        "*Figure 3.1.* Share of country-events without a recorded death count by decade, for "
         "climate-related and geophysical disasters, with 95% Wilson score confidence intervals. "
         "The last point covers 2020 and 2021 only. Before 1950 neither group has more than "
         f"{early_max_rows} country-events in a decade, so the early shares rest on few events.",
         "",
         "## Global series",
         "",
-        "Figure 3.3 sets distinct events per year by group against the NOAA global temperature "
+        "Figure 3.2 sets distinct events per year by group against the NOAA global temperature "
         f"anomaly over {rep['years']}, the years both series cover.",
         "",
-        "![Figure 3.3](figures/fig3_3_global_series.png)",
+        "![Figure 3.2](figures/fig3_3_global_series.png)",
         "",
-        "*Figure 3.3.* (a) Distinct disaster events recorded per year by group and (b) the NOAA "
-        f"global land and ocean temperature anomaly, {rep['years']}. The baseline period of the "
-        "NOAA anomaly is still to be confirmed.",
+        "*Figure 3.2.* (a) Distinct disaster events recorded per year by group and (b) the NOAA "
+        f"global land and ocean temperature anomaly, {rep['years']}, relative to the "
+        "1901-2000 average.",
         "",
         "## Country harmonisation",
         "",
@@ -558,7 +558,7 @@ def render(parts: dict) -> str:
         f"outside the sample hold {fmt_count(sample['country_events_outside_sample'])} "
         "country-events.",
         "",
-        "**Draft Table 3.3.** Matching EM-DAT units to the covariate data, 1993-2021.",
+        "**Table 3.2.** Matching EM-DAT units to the covariate data, 1993-2021.",
         "",
         markdown_table(match, right=["Codes"]),
         "",
